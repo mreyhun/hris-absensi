@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block title %}Beranda · SIA Absensi{% endblock %}
-{% block content %}
-<div style="padding: 64px; font-family: var(--font-sans);">
-  <h1 class="greet">Hello, <em>{{ employee.nama_lengkap|default:user.email }}.</em></h1>
-  <p class="greet-sub">Role: {{ user.get_role_display }}</p>
-  <p style="margin-top: 24px;"><a href="{% url 'logout' %}" class="btn btn-secondary">Keluar</a></p>
-</div>
-{% endblock %}
