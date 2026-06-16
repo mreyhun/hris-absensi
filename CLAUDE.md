@@ -53,7 +53,15 @@ Role-based routing after login: each role lands on its own dashboard and only se
 
 ## Demo credentials (seed data)
 
-To be defined when seed data is built (Phase 2+). Plan: one Karyawan, one Manager, one HR account, matching the names already used in `docs/prototype.html` (Rey Aditya Pratama, Sari Wulandari, Indah Permatasari) for visual continuity with the prototype.
+Run `python manage.py seed_data --flush` to (re)populate. All demo accounts share password `demo1234`:
+
+- Karyawan: `rey.aditya@perusahaan.co.id` — Rey Aditya Pratama, NIK 2024001, Operasional, reports to Sari
+- Manager: `sari.wulandari@perusahaan.co.id` — Sari Wulandari, NIK 2019004, Operasional
+- HR & Admin: `indah.permatasari@perusahaan.co.id` — Indah Permatasari, NIK 2018002, HR & Admin
+
+Plus 7 more Operasional employees reporting to Sari (Andi Darmawan, Dina Maharani, Andika Nugroho, Fitri Handayani, Yoga Saputra, Bambang Suprapto, Nadia Larasati) — all named after `docs/prototype.html` for visual continuity.
+
+Django admin superuser: `admin@hris.local` / `admin1234` (note: login is by full email, not just "admin", since `accounts.User` uses email as `USERNAME_FIELD`).
 
 ## Apps
 
