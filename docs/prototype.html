@@ -1,0 +1,3662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIA Absensi · Sistem Manajemen Kehadiran Karyawan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+/* ============ TOKENS ============ */
+:root {
+  --paper: #FAF9F4;
+  --surface: #FFFFFF;
+  --surface-2: #F4F2EA;
+  --rule: #E8E5DA;
+  --rule-strong: #D4CFBE;
+  --ink: #1A1A1F;
+  --ink-2: #5E5E66;
+  --ink-3: #9E9CA3;
+  --ink-4: #C2BFB5;
+
+  --present: #2F6F4F;
+  --present-bg: #E5EFE9;
+  --late: #B8651B;
+  --late-bg: #FBEEDC;
+  --alpha: #962222;
+  --alpha-bg: #F8E5E5;
+  --info: #2C4D7D;
+  --info-bg: #E6ECF5;
+  --pending: #7A5F1F;
+  --pending-bg: #F5EDD7;
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+  --font-serif: 'Crimson Pro', Georgia, serif;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+
+  --sidebar-w: 248px;
+  --topbar-h: 68px;
+}
+
+/* ============ RESET ============ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.hidden { display: none !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.serif { font-family: var(--font-serif); }
+
+/* ============ LOGIN ============ */
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  background: var(--paper);
+}
+.login-art {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.login-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(250,249,244,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(250,249,244,0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+.brand-glyph {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--paper);
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand-glyph::before, .brand-glyph::after {
+  content: '';
+  position: absolute;
+  background: var(--paper);
+  top: 50%;
+  left: 50%;
+  transform-origin: 0 0;
+}
+.brand-glyph::before { width: 1.5px; height: 12px; transform: rotate(0deg); }
+.brand-glyph::after { width: 1.5px; height: 9px; transform: rotate(110deg); }
+.brand-text { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.login-tagline { position: relative; z-index: 1; }
+.login-tagline .eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 16px;
+}
+.login-tagline h1 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 44px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+.login-tagline h1 em {
+  font-style: italic;
+  color: var(--ink-4);
+}
+.login-tagline p {
+  color: rgba(250,249,244,0.7);
+  max-width: 380px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.login-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 32px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(250,249,244,0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.login-meta span strong { color: var(--paper); font-weight: 500; }
+
+.login-form {
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 480px;
+}
+.login-form h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.login-form .subtitle {
+  color: var(--ink-2);
+  margin-bottom: 32px;
+}
+.field {
+  margin-bottom: 18px;
+}
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.btn {
+  padding: 12px 18px;
+  border-radius: var(--r-md);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.btn-primary:hover { background: #000; }
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+.btn-secondary:hover { border-color: var(--ink); }
+.btn-block { width: 100%; }
+.btn-sm { padding: 7px 12px; font-size: 13px; }
+.btn-success { background: var(--present); color: white; border-color: var(--present); }
+.btn-danger { background: var(--alpha); color: white; border-color: var(--alpha); }
+
+.demo-roles {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.demo-roles .label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 12px;
+}
+.role-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.role-btn {
+  padding: 12px 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: center;
+  transition: all 0.15s;
+}
+.role-btn:hover {
+  border-color: var(--ink);
+  background: var(--surface-2);
+}
+.role-btn i { font-size: 18px; color: var(--ink-2); display: block; margin-bottom: 4px; }
+.role-btn span { font-size: 12px; font-weight: 500; }
+
+/* ============ APP SHELL ============ */
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-brand {
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.sidebar-brand .brand-glyph {
+  width: 28px; height: 28px; border-color: var(--ink);
+}
+.sidebar-brand .brand-glyph::before, .sidebar-brand .brand-glyph::after { background: var(--ink); }
+.sidebar-brand .brand-glyph::before { height: 10px; }
+.sidebar-brand .brand-glyph::after { height: 7px; }
+.sidebar-brand .name { font-weight: 600; letter-spacing: -0.01em; font-size: 15px; }
+
+.sidebar-section {
+  padding: 20px 14px 8px;
+}
+.sidebar-section .label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0 10px;
+  margin-bottom: 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 2px;
+  transition: all 0.12s;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--ink); }
+.nav-item.active {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 500;
+  border-left-color: var(--ink);
+}
+.nav-item i { font-size: 17px; }
+.nav-item .badge {
+  margin-left: auto;
+  background: var(--alpha);
+  color: white;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+}
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--rule);
+}
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.user-chip:hover { background: var(--surface-2); }
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--info-bg);
+  color: var(--info);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.avatar-lg { width: 44px; height: 44px; font-size: 14px; }
+.user-chip .info { flex: 1; min-width: 0; }
+.user-chip .name { font-size: 13px; font-weight: 500; }
+.user-chip .role { font-size: 11px; color: var(--ink-3); }
+
+/* Topbar */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  gap: 24px;
+}
+.chronograph {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.chronograph .time {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.chronograph .seconds {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.chronograph .date {
+  font-size: 13px;
+  color: var(--ink-2);
+  padding-left: 16px;
+  border-left: 1px solid var(--rule);
+}
+.topbar-spacer { flex: 1; }
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-2);
+  position: relative;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.icon-btn .dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  background: var(--alpha);
+  border-radius: 50%;
+}
+.role-switcher {
+  padding: 7px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Canvas */
+.canvas {
+  padding: 32px 40px 48px;
+  max-width: 1280px;
+}
+.screen { display: none; }
+.screen.active { display: block; }
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 28px;
+  gap: 24px;
+}
+.page-head .eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+.page-head h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.page-head .subtitle {
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+.page-actions { display: flex; gap: 8px; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+}
+.card-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.card-link {
+  font-size: 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.card-link:hover { color: var(--ink); }
+
+/* Status pill */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pill::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pill-present { color: var(--present); background: var(--present-bg); }
+.pill-late { color: var(--late); background: var(--late-bg); }
+.pill-alpha { color: var(--alpha); background: var(--alpha-bg); }
+.pill-info { color: var(--info); background: var(--info-bg); }
+.pill-pending { color: var(--pending); background: var(--pending-bg); }
+
+/* ============ DASHBOARD ============ */
+.greet {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+  line-height: 1.15;
+}
+.greet em { font-style: italic; color: var(--ink-3); }
+.greet-sub { color: var(--ink-2); margin-bottom: 28px; }
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.checkin-card {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--r-lg);
+  padding: 26px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.checkin-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(250,249,244,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(250,249,244,0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+.checkin-card .label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+  position: relative;
+}
+.checkin-status {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  position: relative;
+}
+.checkin-status em { font-style: italic; color: var(--ink-4); }
+.checkin-times {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  position: relative;
+  margin-bottom: 24px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(250,249,244,0.12);
+  border-bottom: 1px solid rgba(250,249,244,0.12);
+}
+.checkin-times .item .k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgba(250,249,244,0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+.checkin-times .item .v {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.checkin-times .item .v.muted { color: rgba(250,249,244,0.35); }
+.checkin-card .btn-row {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+.btn-on-dark {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn-on-dark:hover { background: white; }
+.btn-ghost-dark {
+  background: transparent;
+  border: 1px solid rgba(250,249,244,0.25);
+  color: var(--paper);
+}
+.btn-ghost-dark:hover { border-color: var(--paper); }
+
+.side-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+}
+.stat-card .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.stat-card .k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.stat-card .v {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+.stat-card .v .unit {
+  font-size: 14px;
+  color: var(--ink-3);
+  font-weight: 400;
+  margin-left: 2px;
+}
+.stat-card .sub { font-size: 12px; color: var(--ink-2); }
+.progress {
+  height: 4px;
+  background: var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.progress > div { height: 100%; background: var(--ink); border-radius: 2px; }
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.qa-btn {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 16px 12px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.15s;
+}
+.qa-btn:hover { border-color: var(--ink); background: var(--surface); }
+.qa-btn i {
+  width: 36px; height: 36px;
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.qa-btn .text { font-size: 13px; font-weight: 500; }
+.qa-btn .text small { display: block; font-weight: 400; color: var(--ink-3); margin-top: 2px; font-size: 11px; }
+
+/* Activity feed */
+.activity {
+  display: flex;
+  flex-direction: column;
+}
+.activity .row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.activity .row:last-child { border-bottom: none; }
+.activity .row .icon {
+  width: 36px; height: 36px;
+  border-radius: var(--r-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+.icon-present { background: var(--present-bg); color: var(--present); }
+.icon-late { background: var(--late-bg); color: var(--late); }
+.icon-info { background: var(--info-bg); color: var(--info); }
+.icon-neutral { background: var(--surface-2); color: var(--ink-2); }
+.activity .row .body { flex: 1; }
+.activity .row .body .title { font-size: 14px; font-weight: 500; }
+.activity .row .body .meta { font-size: 12px; color: var(--ink-3); font-family: var(--font-mono); margin-top: 2px; }
+.activity .row .right { text-align: right; }
+
+/* ============ LEAVE REQUEST ============ */
+.cuti-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.cuti-balance {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+  height: fit-content;
+}
+.cuti-balance .v {
+  font-family: var(--font-serif);
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 500;
+  margin: 10px 0 6px;
+  letter-spacing: -0.03em;
+}
+.cuti-balance .v .small { font-size: 18px; color: var(--ink-3); }
+.cuti-balance .desc { color: var(--ink-2); font-size: 13px; margin-bottom: 14px; }
+.cuti-balance .ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.cuti-balance .ledger .row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.cuti-balance .ledger .row .k { color: var(--ink-2); }
+.cuti-balance .ledger .row .v-sm { font-family: var(--font-mono); font-weight: 500; }
+
+.file-drop {
+  border: 1.5px dashed var(--rule-strong);
+  border-radius: var(--r-md);
+  padding: 24px;
+  text-align: center;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.file-drop:hover { border-color: var(--ink); }
+.file-drop i { font-size: 22px; display: block; margin-bottom: 6px; }
+.file-drop .hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+
+.approval-flow {
+  display: flex;
+  flex-direction: column;
+  padding-left: 2px;
+}
+.flow-step {
+  display: flex;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 18px;
+}
+.flow-step:last-child { padding-bottom: 0; }
+.flow-step::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 16px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--rule-strong);
+}
+.flow-step:last-child::before { display: none; }
+.flow-step .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--rule-strong);
+  flex-shrink: 0;
+  margin-top: 2px;
+  position: relative;
+  z-index: 1;
+}
+.flow-step.done .dot { background: var(--present); border-color: var(--present); }
+.flow-step.active .dot { background: var(--late-bg); border-color: var(--late); }
+.flow-step.cc .dot { background: var(--surface); border-color: var(--info); border-style: dashed; }
+.flow-step .step-body { padding-top: 0; }
+.flow-step .step-title { font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.flow-step .step-title .tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.flow-step.cc .step-title .tag { background: var(--info-bg); color: var(--info); }
+.flow-step.active .step-title .tag { background: var(--late-bg); color: var(--late); }
+.flow-step .step-sub { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+
+/* ============ TABLES ============ */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+table.tbl { width: 100%; border-collapse: collapse; }
+table.tbl thead th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: left;
+  padding: 14px 20px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--rule);
+}
+table.tbl tbody td {
+  padding: 14px 20px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--rule);
+}
+table.tbl tbody tr:last-child td { border-bottom: none; }
+table.tbl tbody tr:hover { background: var(--surface-2); }
+table.tbl .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ============ RECAP ============ */
+.recap-doc {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 36px 44px;
+  position: relative;
+}
+.recap-doc::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 44px; right: 44px;
+  height: 4px;
+  background: var(--ink);
+}
+.recap-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 28px;
+}
+.recap-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.recap-title em { font-style: italic; color: var(--ink-3); }
+.recap-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.recap-meta strong { color: var(--ink); font-weight: 500; }
+.recap-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  padding: 4px;
+  border-radius: var(--r-sm);
+}
+.recap-month-nav button {
+  width: 28px; height: 28px;
+  border-radius: 4px;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.recap-month-nav button:hover { background: var(--surface); color: var(--ink); }
+.recap-month-nav .current {
+  padding: 0 14px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.recap-employee {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: center;
+  padding: 18px 0;
+  margin-bottom: 28px;
+}
+.recap-employee .info .name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.recap-employee .info .role { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+.recap-employee .rate {
+  text-align: right;
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+.recap-employee .rate .k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+.recap-employee .rate .v {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--present);
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+}
+.recap-stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.recap-stat {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+}
+.recap-stat .k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+.recap-stat .v {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.recap-stat.present .v { color: var(--present); }
+.recap-stat.info .v { color: var(--info); }
+.recap-stat.late .v { color: var(--late); }
+.recap-stat.alpha .v { color: var(--alpha); }
+
+.recap-chart {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 32px;
+  align-items: center;
+  margin-bottom: 36px;
+  padding: 24px;
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+}
+.donut-legend { display: flex; flex-direction: column; gap: 12px; }
+.legend-row {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+.legend-row .sw { width: 12px; height: 12px; border-radius: 3px; }
+.legend-row .pct { font-family: var(--font-mono); font-weight: 500; color: var(--ink-2); }
+
+.work-hours {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.wh-cell {
+  padding: 16px 18px;
+  border-left: 2px solid var(--ink);
+}
+.wh-cell .k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+.wh-cell .v {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.ledger-table {
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+.ledger-table .head {
+  display: grid;
+  grid-template-columns: 72px 70px 80px 80px 90px 100px 1fr;
+  gap: 12px;
+  padding: 10px 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--rule);
+}
+.ledger-table .row {
+  display: grid;
+  grid-template-columns: 72px 70px 80px 80px 90px 100px 1fr;
+  gap: 12px;
+  padding: 12px 4px;
+  font-size: 13px;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.ledger-table .row:last-child { border-bottom: none; }
+.ledger-table .row:hover { background: var(--surface-2); }
+.ledger-table .row .date { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+.ledger-table .row .day { color: var(--ink-2); }
+.ledger-table .row .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ledger-table .row .num.muted { color: var(--ink-3); }
+.ledger-table .row .note { color: var(--ink-3); font-size: 12px; }
+
+.recap-footer {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ============ MANAGER APPROVAL ============ */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 24px;
+}
+.tab {
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+.tab .count {
+  background: var(--surface-2);
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.tab.active .count { background: var(--ink); color: var(--paper); }
+
+.request-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 20px 24px;
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  align-items: center;
+}
+.request-card:hover { border-color: var(--rule-strong); }
+.request-body { display: flex; gap: 16px; align-items: center; }
+.request-info .top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.request-info .top .name { font-weight: 600; }
+.request-info .top .role { color: var(--ink-3); font-size: 12px; }
+.request-info .detail {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+.request-info .reason {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-left: 2px solid var(--rule-strong);
+  border-radius: 0 4px 4px 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-style: italic;
+}
+.request-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ============ HR DASHBOARD ============ */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+}
+.kpi .k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 12px;
+}
+.kpi .v {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.kpi .v .unit { font-size: 14px; color: var(--ink-3); font-weight: 400; }
+.kpi .delta {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kpi .delta.up { color: var(--present); }
+.kpi .delta.down { color: var(--alpha); }
+
+.dept-bars { display: flex; flex-direction: column; gap: 14px; }
+.dept-bar { display: grid; grid-template-columns: 110px 1fr 60px; gap: 12px; align-items: center; font-size: 13px; }
+.dept-bar .bar {
+  height: 8px;
+  background: var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.dept-bar .bar > div {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 4px;
+}
+.dept-bar .pct { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; font-weight: 500; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ============ HR MASTER ============ */
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.search-input {
+  flex: 1;
+  position: relative;
+}
+.search-input i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  font-size: 16px;
+}
+.search-input input {
+  width: 100%;
+  padding: 9px 14px 9px 38px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.filter-chip {
+  padding: 9px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-chip:hover { border-color: var(--ink); }
+
+/* ============ TOAST ============ */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  pointer-events: none;
+}
+.toast {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 18px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  pointer-events: auto;
+  animation: toastIn 0.25s ease-out;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.toast i { color: var(--present-bg); font-size: 18px; }
+
+/* ============ COMPANY BANNER ============ */
+.company-banner {
+  background: linear-gradient(to right, var(--info-bg), var(--surface));
+  border: 1px solid var(--info);
+  border-left: 4px solid var(--info);
+  border-radius: var(--r-md);
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.company-banner .icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--info);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.company-banner .content { flex: 1; }
+.company-banner .content .title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--info);
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.company-banner .content .title .tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  background: var(--info);
+  color: white;
+  padding: 1px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+.company-banner .content .msg {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.company-banner .meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding-left: 16px;
+  border-left: 1px solid var(--rule);
+  text-align: right;
+  flex-shrink: 0;
+}
+.company-banner .dismiss {
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 4px;
+}
+.company-banner .dismiss:hover { color: var(--ink); background: rgba(0,0,0,0.04); }
+
+/* ============ PROFILE ============ */
+.profile-header {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 32px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.profile-header::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 200px;
+  height: 100%;
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.profile-avatar-lg {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--info-bg);
+  color: var(--info);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 34px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.profile-id-card {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+.profile-id-card .name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.profile-id-card .name {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.profile-id-card .nik {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: 0.05em;
+}
+.profile-id-card .role-line {
+  color: var(--ink-2);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.profile-id-card .badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.profile-section {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 24px 28px;
+  margin-bottom: 16px;
+}
+.profile-section .sec-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.profile-section .sec-h .t { font-size: 14px; font-weight: 600; letter-spacing: -0.005em; }
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 32px;
+}
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.profile-field label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.profile-field .value {
+  font-size: 14px;
+  padding: 4px 0;
+  font-weight: 500;
+}
+.profile-field .value.muted { color: var(--ink-2); font-weight: 400; }
+.profile-field .value.mono { font-family: var(--font-mono); }
+
+/* ============ DIVISION RECAP ============ */
+.div-overview {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.div-rank-list {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+}
+.rank-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.rank-row:last-child { border-bottom: none; }
+.rank-row .rank-num {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-align: center;
+}
+.rank-row.top .rank-num { color: var(--present); }
+.rank-row .div-name { font-weight: 500; font-size: 14px; }
+.rank-row .div-sub { font-size: 11px; color: var(--ink-3); font-family: var(--font-mono); }
+.rank-row .div-pct {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: right;
+}
+.rank-row .div-bar {
+  width: 80px;
+  height: 4px;
+  background: var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.rank-row .div-bar > div { height: 100%; background: var(--ink); }
+.rank-row.top .div-bar > div { background: var(--present); }
+
+.division-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.division-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+  position: relative;
+}
+.division-card .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.division-card .name { font-size: 16px; font-weight: 600; letter-spacing: -0.005em; }
+.division-card .count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+.division-card .big-rate {
+  font-family: var(--font-serif);
+  font-size: 48px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.division-card .big-rate .unit { font-size: 18px; color: var(--ink-3); }
+.division-card .rate-trend {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rate-trend.up { color: var(--present); }
+.rate-trend.down { color: var(--alpha); }
+.division-card .div-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.division-card .div-stat .k {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+.division-card .div-stat .v {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* ============ IDENTITY STRIP (dashboards) ============ */
+.identity-strip {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.identity-strip::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 120px;
+  height: 100%;
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 14px 14px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.identity-strip .id-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--info-bg);
+  color: var(--info);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 20px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.identity-strip .id-info {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.identity-strip .id-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.identity-strip .id-name .id-nik {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.identity-strip .id-role {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 10px;
+}
+.identity-strip .id-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ============ TABLE SEARCH ============ */
+.table-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+.table-toolbar .count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-left: auto;
+}
+
+/* ============ TEAM AGGREGATE ============ */
+.team-summary {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  padding: 22px 26px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 24px;
+}
+.team-summary .item {
+  border-left: 2px solid var(--ink);
+  padding-left: 14px;
+}
+.team-summary .item.present { border-left-color: var(--present); }
+.team-summary .item.info { border-left-color: var(--info); }
+.team-summary .item.late { border-left-color: var(--late); }
+.team-summary .item .k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+.team-summary .item .v {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.team-summary .item .v .unit { font-size: 14px; color: var(--ink-3); }
+.team-summary .item .sub {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1100px) {
+  .canvas { padding: 24px 24px 32px; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .cuti-grid { grid-template-columns: 1fr; }
+  .recap-stats { grid-template-columns: repeat(3, 1fr); }
+  .quick-actions { grid-template-columns: repeat(2, 1fr); }
+  .work-hours { grid-template-columns: repeat(2, 1fr); }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .div-overview { grid-template-columns: 1fr; }
+  .division-grid { grid-template-columns: 1fr; }
+  .profile-form-grid { grid-template-columns: 1fr; }
+  .team-summary { grid-template-columns: repeat(2, 1fr); }
+  .identity-strip { flex-wrap: wrap; }
+}
+@media (max-width: 768px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .login-page { grid-template-columns: 1fr; }
+  .login-art { display: none; }
+  .recap-doc { padding: 24px 20px; }
+  .recap-stats { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+  .company-banner { flex-wrap: wrap; }
+  .company-banner .meta { border-left: none; padding-left: 0; }
+  .profile-header { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- =================== LOGIN =================== -->
+<div id="login" class="login-page">
+  <div class="login-art">
+    <div class="brand-mark">
+      <div class="brand-glyph"></div>
+      <div class="brand-text">SIA Absensi</div>
+    </div>
+    <div class="login-tagline">
+      <div class="eyebrow">Sistem Informasi Absensi</div>
+      <h1>Setiap menit dicatat. <em>Setiap kehadiran dihitung.</em></h1>
+      <p>Platform manajemen kehadiran untuk perusahaan modern. Check-in cepat, pengajuan cuti transparan, dan rekap bulanan siap unduh.</p>
+    </div>
+    <div class="login-meta">
+      <span>Versi <strong>1.0</strong></span>
+      <span>Pengguna aktif <strong>147</strong></span>
+      <span>Uptime <strong>99.94%</strong></span>
+    </div>
+  </div>
+  <div class="login-form">
+    <h2>Masuk ke akun Anda</h2>
+    <p class="subtitle">Gunakan kredensial yang diberikan oleh HR</p>
+    <div class="field">
+      <label>Email perusahaan</label>
+      <input type="email" value="rey.aditya@perusahaan.co.id">
+    </div>
+    <div class="field">
+      <label>Kata sandi</label>
+      <input type="password" value="••••••••••">
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 13px;">
+      <label style="display: flex; align-items: center; gap: 8px; color: var(--ink-2);">
+        <input type="checkbox" checked> Ingat saya
+      </label>
+      <a href="#" style="color: var(--ink-2);">Lupa kata sandi?</a>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="enterApp('employee')">Masuk</button>
+
+    <div class="demo-roles">
+      <div class="label">Demo · pilih peran untuk pratinjau</div>
+      <div class="role-options">
+        <button class="role-btn" onclick="enterApp('employee')">
+          <i class="ti ti-user"></i>
+          <span>Karyawan</span>
+        </button>
+        <button class="role-btn" onclick="enterApp('manager')">
+          <i class="ti ti-users-group"></i>
+          <span>Manager</span>
+        </button>
+        <button class="role-btn" onclick="enterApp('hr')">
+          <i class="ti ti-building"></i>
+          <span>HR / Admin</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== APP =================== -->
+<div id="app" class="app hidden">
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-glyph"></div>
+      <div class="name">SIA Absensi</div>
+    </div>
+
+    <!-- Employee nav -->
+    <div class="sidebar-section" data-role="employee">
+      <div class="label">Karyawan</div>
+      <div class="nav-item active" data-screen="dashboard"><i class="ti ti-layout-dashboard"></i> Beranda</div>
+      <div class="nav-item" data-screen="cuti"><i class="ti ti-calendar-plus"></i> Ajukan Cuti</div>
+      <div class="nav-item" data-screen="recap"><i class="ti ti-report-analytics"></i> Rekap Bulanan</div>
+      <div class="nav-item" data-screen="profile"><i class="ti ti-user-circle"></i> Akun</div>
+    </div>
+
+    <!-- Manager nav -->
+    <div class="sidebar-section hidden" data-role="manager">
+      <div class="label">Manager</div>
+      <div class="nav-item active" data-screen="mgr-dashboard"><i class="ti ti-layout-dashboard"></i> Beranda</div>
+      <div class="nav-item" data-screen="mgr-approval"><i class="ti ti-file-check"></i> Persetujuan Cuti <span class="badge">5</span></div>
+      <div class="nav-item" data-screen="mgr-team"><i class="ti ti-users"></i> Tim Saya</div>
+      <div class="nav-item" data-screen="mgr-rekap"><i class="ti ti-report-analytics"></i> Rekap Tim</div>
+      <div class="nav-item" data-screen="profile"><i class="ti ti-user-circle"></i> Akun</div>
+    </div>
+
+    <!-- HR nav -->
+    <div class="sidebar-section hidden" data-role="hr">
+      <div class="label">HR &amp; Admin</div>
+      <div class="nav-item active" data-screen="hr-dashboard"><i class="ti ti-layout-dashboard"></i> Beranda</div>
+      <div class="nav-item" data-screen="hr-master"><i class="ti ti-id-badge-2"></i> Data Karyawan</div>
+      <div class="nav-item" data-screen="mgr-approval"><i class="ti ti-file-check"></i> Persetujuan Cuti <span class="badge">12</span></div>
+      <div class="nav-item" data-screen="hr-divisi"><i class="ti ti-chart-pie"></i> Rekap per Divisi</div>
+      <div class="nav-item" data-screen="hr-laporan"><i class="ti ti-report-analytics"></i> Laporan &amp; Rekap</div>
+      <div class="nav-item" data-screen="hr-settings"><i class="ti ti-settings"></i> Pengaturan</div>
+      <div class="nav-item" data-screen="profile"><i class="ti ti-user-circle"></i> Akun</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip" onclick="goTo('profile')">
+        <div class="avatar" id="userAvatar">RA</div>
+        <div class="info">
+          <div class="name" id="userName">Rey Aditya</div>
+          <div class="role" id="userRole">Staff · Operasional</div>
+        </div>
+        <i class="ti ti-dots" style="color: var(--ink-3); font-size: 18px;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN ========== -->
+  <main class="main">
+    <header class="topbar">
+      <div class="chronograph">
+        <span class="time" id="clockTime">08:34</span>
+        <span class="seconds" id="clockSec">:21</span>
+        <span class="date" id="clockDate">Sabtu, 13 Juni 2026</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <select class="role-switcher" id="roleSwitcher" onchange="switchRole(this.value)">
+          <option value="employee">Tampilan: Karyawan</option>
+          <option value="manager">Tampilan: Manager</option>
+          <option value="hr">Tampilan: HR / Admin</option>
+        </select>
+        <button class="icon-btn" title="Notifikasi"><i class="ti ti-bell"></i><span class="dot"></span></button>
+        <button class="icon-btn" title="Bantuan"><i class="ti ti-help"></i></button>
+        <button class="icon-btn" title="Keluar" onclick="logout()"><i class="ti ti-logout"></i></button>
+      </div>
+    </header>
+
+    <div class="canvas">
+
+      <!-- ===== EMPLOYEE: DASHBOARD ===== -->
+      <section class="screen active" data-screen="dashboard">
+        <div class="company-banner">
+          <div class="icon"><i class="ti ti-speakerphone"></i></div>
+          <div class="content">
+            <div class="title">Pengumuman <span class="tag">DARI HR</span></div>
+            <div class="msg">Tanggal 17 Juni 2026 adalah cuti bersama Idul Adha. Karyawan yang ingin tambahan libur silakan ajukan cuti tahunan maksimal H−3.</div>
+          </div>
+          <div class="meta">Diperbarui<br><strong style="color: var(--ink);">11 Jun 2026</strong></div>
+        </div>
+
+        <h1 class="greet" id="greetText">Selamat pagi, <em>Rey.</em></h1>
+        <p class="greet-sub">Anda sudah check-in 32 menit yang lalu. Jam kerja dimulai 08:00.</p>
+
+        <div class="identity-strip">
+          <div class="id-avatar" id="dashIdAvatar">RA</div>
+          <div class="id-info">
+            <div class="id-name" id="dashIdName">Rey Aditya Pratama <span class="id-nik" id="dashIdNik">NIK 2024001</span></div>
+            <div class="id-role" id="dashIdRole">Staff Operasional · Departemen Operasional</div>
+            <div class="id-badges" id="dashIdBadges">
+              <span class="pill pill-present">Karyawan Tetap</span>
+              <span class="pill pill-info">2 tahun 5 bulan masa kerja</span>
+              <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">Lokasi Bandung</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="checkin-card">
+            <div class="label">Status hari ini</div>
+            <div class="checkin-status">Sudah check-in. <em>Tepat waktu.</em></div>
+            <div class="checkin-times">
+              <div class="item"><div class="k">Jam masuk</div><div class="v">08:02</div></div>
+              <div class="item"><div class="k">Jam pulang</div><div class="v muted">--:--</div></div>
+              <div class="item"><div class="k">Durasi kerja</div><div class="v">00:32</div></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-on-dark" onclick="showToast('Berhasil check-out pada 17:15')">
+                <i class="ti ti-logout"></i> Check-out sekarang
+              </button>
+              <button class="btn btn-ghost-dark">
+                <i class="ti ti-map-pin"></i> Lihat lokasi
+              </button>
+            </div>
+          </div>
+
+          <div class="side-cards">
+            <div class="stat-card">
+              <div class="head">
+                <div class="k">Sisa cuti tahunan</div>
+                <i class="ti ti-calendar" style="color: var(--ink-3);"></i>
+              </div>
+              <div class="v">8<span class="unit">/ 12 hari</span></div>
+              <div class="sub">4 hari sudah terpakai</div>
+              <div class="progress"><div style="width: 66.7%;"></div></div>
+            </div>
+            <div class="stat-card">
+              <div class="head">
+                <div class="k">Kehadiran bulan ini</div>
+                <i class="ti ti-trending-up" style="color: var(--present);"></i>
+              </div>
+              <div class="v" style="color: var(--present);">95<span class="unit">%</span></div>
+              <div class="sub">19 hadir dari 20 hari kerja</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-actions" style="grid-template-columns: repeat(2, 1fr);">
+          <button class="qa-btn" onclick="goTo('cuti')">
+            <i class="ti ti-calendar-plus"></i>
+            <div class="text">Ajukan cuti<small>Cuti tahunan, izin, sakit</small></div>
+          </button>
+          <button class="qa-btn" onclick="goTo('recap')">
+            <i class="ti ti-report-analytics"></i>
+            <div class="text">Rekap bulanan<small>Lihat presensi &amp; unduh PDF</small></div>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">Aktivitas terakhir</div>
+            <span class="card-link">Lihat semua →</span>
+          </div>
+          <div class="activity">
+            <div class="row">
+              <div class="icon icon-present"><i class="ti ti-login"></i></div>
+              <div class="body">
+                <div class="title">Check-in pagi</div>
+                <div class="meta">13 Jun 2026 · 08:02 WIB</div>
+              </div>
+              <div class="right"><span class="pill pill-present">Tepat waktu</span></div>
+            </div>
+            <div class="row">
+              <div class="icon icon-neutral"><i class="ti ti-logout"></i></div>
+              <div class="body">
+                <div class="title">Check-out</div>
+                <div class="meta">12 Jun 2026 · 17:15 WIB</div>
+              </div>
+              <div class="right" style="font-family: var(--font-mono); font-size: 12px; color: var(--ink-2);">8j 47m</div>
+            </div>
+            <div class="row">
+              <div class="icon icon-late"><i class="ti ti-clock-exclamation"></i></div>
+              <div class="body">
+                <div class="title">Check-in terlambat</div>
+                <div class="meta">12 Jun 2026 · 08:18 WIB</div>
+              </div>
+              <div class="right"><span class="pill pill-late">Telat 3m</span></div>
+            </div>
+            <div class="row">
+              <div class="icon icon-info"><i class="ti ti-file-check"></i></div>
+              <div class="body">
+                <div class="title">Pengajuan cuti disetujui</div>
+                <div class="meta">10 Jun 2026 · oleh Bu Sari · HR ditembuskan</div>
+              </div>
+              <div class="right"><span class="pill pill-info">2 hari</span></div>
+            </div>
+            <div class="row">
+              <div class="icon icon-present"><i class="ti ti-login"></i></div>
+              <div class="body">
+                <div class="title">Check-in pagi</div>
+                <div class="meta">11 Jun 2026 · 07:58 WIB</div>
+              </div>
+              <div class="right"><span class="pill pill-present">Tepat waktu</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EMPLOYEE: LEAVE REQUEST ===== -->
+      <section class="screen" data-screen="cuti">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Form Pengajuan</div>
+            <h1>Ajukan Cuti</h1>
+            <p class="subtitle">Disetujui oleh manager · HR menerima tembusan otomatis</p>
+          </div>
+        </div>
+
+        <div class="cuti-grid">
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">Detail pengajuan</div>
+            </div>
+
+            <div class="form-row">
+              <div class="field" style="margin: 0;">
+                <label>Jenis cuti</label>
+                <select>
+                  <option>Cuti tahunan</option>
+                  <option>Izin</option>
+                  <option>Sakit (dengan surat dokter)</option>
+                  <option>Cuti melahirkan</option>
+                  <option>Cuti menikah</option>
+                  <option>Dinas luar</option>
+                </select>
+              </div>
+              <div class="field" style="margin: 0;">
+                <label>Total hari</label>
+                <input type="text" value="2 hari" readonly style="background: var(--surface-2);">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field" style="margin: 0;">
+                <label>Tanggal mulai</label>
+                <input type="date" value="2026-06-20">
+              </div>
+              <div class="field" style="margin: 0;">
+                <label>Tanggal selesai</label>
+                <input type="date" value="2026-06-21">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Alasan pengajuan</label>
+              <textarea rows="4" placeholder="Jelaskan alasan pengajuan cuti">Acara pernikahan saudara di Yogyakarta. Sudah berkoordinasi dengan tim untuk hand-over pekerjaan.</textarea>
+            </div>
+
+            <div class="field">
+              <label>Lampiran (opsional)</label>
+              <div class="file-drop">
+                <i class="ti ti-upload"></i>
+                <div>Klik untuk unggah atau seret file ke sini</div>
+                <div class="hint">PDF, JPG, PNG · maksimal 5 MB</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; margin-top: 24px;">
+              <button class="btn btn-primary" onclick="showToast('Pengajuan dikirim ke Bu Sari · HR ditembuskan'); goTo('dashboard');">
+                <i class="ti ti-send"></i> Kirim pengajuan
+              </button>
+              <button class="btn btn-secondary">Simpan sebagai draft</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="cuti-balance">
+              <div class="section-label">Saldo cuti</div>
+              <div class="v">8<span class="small"> / 12 hari</span></div>
+              <div class="desc">Sisa cuti tahunan untuk tahun 2026</div>
+
+              <div class="ledger">
+                <div class="row"><span class="k">Total alokasi tahunan</span><span class="v-sm">12 hari</span></div>
+                <div class="row"><span class="k">Sudah terpakai</span><span class="v-sm">4 hari</span></div>
+                <div class="row"><span class="k">Pengajuan ini</span><span class="v-sm" style="color: var(--late);">−2 hari</span></div>
+                <div class="row" style="padding-top: 8px; border-top: 1px solid var(--rule);"><span class="k" style="font-weight: 500; color: var(--ink);">Saldo setelahnya</span><span class="v-sm" style="font-weight: 600;">6 hari</span></div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 16px;">
+              <div class="section-label">Alur persetujuan</div>
+              <div class="approval-flow">
+                <div class="flow-step done">
+                  <div class="dot"></div>
+                  <div class="step-body">
+                    <div class="step-title">Anda</div>
+                    <div class="step-sub">Mengirim pengajuan</div>
+                  </div>
+                </div>
+                <div class="flow-step active">
+                  <div class="dot"></div>
+                  <div class="step-body">
+                    <div class="step-title">Sari Wulandari <span class="tag">Manager</span></div>
+                    <div class="step-sub">Menyetujui atau menolak</div>
+                  </div>
+                </div>
+                <div class="flow-step cc">
+                  <div class="dot"></div>
+                  <div class="step-body">
+                    <div class="step-title">HR / Admin <span class="tag">Tembusan</span></div>
+                    <div class="step-sub">Menerima salinan laporan otomatis</div>
+                  </div>
+                </div>
+              </div>
+              <p style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 11px; color: var(--ink-3);">Berlaku untuk semua jenis cuti: tahunan, izin, sakit, dinas luar, dan cuti khusus.</p>
+            </div>
+
+            <div class="card" style="margin-top: 16px;">
+              <div class="section-label">Aturan cuti</div>
+              <ul style="list-style: none; padding: 0; font-size: 13px; color: var(--ink-2); line-height: 1.8;">
+                <li>· Cuti diajukan minimal H−3 hari kerja</li>
+                <li>· Sakit &gt;1 hari wajib surat dokter</li>
+                <li>· Cuti bersama mengurangi saldo tahunan</li>
+                <li>· Saldo hangus tiap 31 Desember</li>
+                <li>· HR otomatis ditembuskan setelah disetujui</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">Riwayat pengajuan</div>
+          </div>
+          <div style="margin: 0 -24px -22px;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Tanggal ajuan</th>
+                  <th>Jenis</th>
+                  <th>Periode</th>
+                  <th>Hari</th>
+                  <th>Status</th>
+                  <th>Disetujui oleh</th>
+                  <th>Tembusan HR</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">08 Jun 2026</td>
+                  <td>Cuti tahunan</td>
+                  <td class="num">04 Mei – 05 Mei</td>
+                  <td class="num">2</td>
+                  <td><span class="pill pill-info">Disetujui</span></td>
+                  <td>Sari Wulandari</td>
+                  <td><i class="ti ti-check" style="color: var(--present); font-size: 16px;"></i> <span style="color: var(--ink-3); font-size: 11px; font-family: var(--font-mono);">08 Jun 14:22</span></td>
+                </tr>
+                <tr>
+                  <td class="num">22 Apr 2026</td>
+                  <td>Izin</td>
+                  <td class="num">25 Apr</td>
+                  <td class="num">1</td>
+                  <td><span class="pill pill-info">Disetujui</span></td>
+                  <td>Sari Wulandari</td>
+                  <td><i class="ti ti-check" style="color: var(--present); font-size: 16px;"></i> <span style="color: var(--ink-3); font-size: 11px; font-family: var(--font-mono);">22 Apr 16:05</span></td>
+                </tr>
+                <tr>
+                  <td class="num">15 Mar 2026</td>
+                  <td>Cuti tahunan</td>
+                  <td class="num">20 Mar – 21 Mar</td>
+                  <td class="num">2</td>
+                  <td><span class="pill pill-info">Disetujui</span></td>
+                  <td>Sari Wulandari</td>
+                  <td><i class="ti ti-check" style="color: var(--present); font-size: 16px;"></i> <span style="color: var(--ink-3); font-size: 11px; font-family: var(--font-mono);">15 Mar 09:18</span></td>
+                </tr>
+                <tr>
+                  <td class="num">02 Feb 2026</td>
+                  <td>Cuti tahunan</td>
+                  <td class="num">10 Feb</td>
+                  <td class="num">1</td>
+                  <td><span class="pill pill-alpha">Ditolak</span></td>
+                  <td>Sari Wulandari</td>
+                  <td><i class="ti ti-check" style="color: var(--present); font-size: 16px;"></i> <span style="color: var(--ink-3); font-size: 11px; font-family: var(--font-mono);">02 Feb 11:40</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EMPLOYEE: HISTORY ===== -->
+      <section class="screen" data-screen="riwayat">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Catatan Harian</div>
+            <h1>Riwayat Absen</h1>
+            <p class="subtitle">Daftar lengkap check-in dan check-out Anda</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary"><i class="ti ti-filter"></i> Filter</button>
+            <button class="btn btn-secondary"><i class="ti ti-file-spreadsheet"></i> Export Excel</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 20px;">
+          <div class="kpi">
+            <div class="k">Hari hadir</div>
+            <div class="v">19</div>
+            <div class="delta up"><i class="ti ti-arrow-up-right"></i> Naik dari April</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Telat</div>
+            <div class="v">3<span class="unit"> kali</span></div>
+            <div class="delta">Total 24 menit</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Cuti dipakai</div>
+            <div class="v">2<span class="unit"> hari</span></div>
+            <div class="delta">04–05 Mei 2026</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Total jam kerja</div>
+            <div class="v">152<span class="unit">j</span></div>
+            <div class="delta up"><i class="ti ti-plus"></i> 8 jam lembur</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Hari</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+                <th>Durasi</th>
+                <th>Status</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">13 Jun 2026</td><td>Sabtu</td><td class="num">08:02</td><td class="num">—</td><td class="num">—</td><td><span class="pill pill-present">Aktif</span></td><td style="color: var(--ink-3);">Sedang bekerja</td></tr>
+              <tr><td class="num">12 Jun 2026</td><td>Jumat</td><td class="num">08:18</td><td class="num">17:15</td><td class="num">8j 57m</td><td><span class="pill pill-late">Telat 3m</span></td><td style="color: var(--ink-2);">—</td></tr>
+              <tr><td class="num">11 Jun 2026</td><td>Kamis</td><td class="num">07:58</td><td class="num">18:45</td><td class="num">10j 47m</td><td><span class="pill pill-present">Lembur</span></td><td style="color: var(--ink-2);">Lembur 1j 45m</td></tr>
+              <tr><td class="num">10 Jun 2026</td><td>Rabu</td><td class="num">07:55</td><td class="num">17:05</td><td class="num">9j 10m</td><td><span class="pill pill-present">Hadir</span></td><td style="color: var(--ink-2);">—</td></tr>
+              <tr><td class="num">09 Jun 2026</td><td>Selasa</td><td class="num">08:01</td><td class="num">17:08</td><td class="num">9j 7m</td><td><span class="pill pill-present">Hadir</span></td><td style="color: var(--ink-2);">—</td></tr>
+              <tr><td class="num">08 Jun 2026</td><td>Senin</td><td class="num">08:05</td><td class="num">17:12</td><td class="num">9j 7m</td><td><span class="pill pill-present">Hadir</span></td><td style="color: var(--ink-2);">—</td></tr>
+              <tr><td class="num">05 Jun 2026</td><td>Jumat</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="pill pill-info">Cuti</span></td><td style="color: var(--ink-2);">Cuti tahunan</td></tr>
+              <tr><td class="num">04 Jun 2026</td><td>Kamis</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="pill pill-info">Cuti</span></td><td style="color: var(--ink-2);">Cuti tahunan</td></tr>
+              <tr><td class="num">03 Jun 2026</td><td>Rabu</td><td class="num">08:15</td><td class="num">17:30</td><td class="num">9j 15m</td><td><span class="pill pill-late">Telat 15m</span></td><td style="color: var(--ink-2);">Macet di Pasteur</td></tr>
+              <tr><td class="num">02 Jun 2026</td><td>Selasa</td><td class="num">08:00</td><td class="num">17:00</td><td class="num">9j 0m</td><td><span class="pill pill-present">Hadir</span></td><td style="color: var(--ink-2);">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== EMPLOYEE: MONTHLY RECAP ===== -->
+      <section class="screen" data-screen="recap">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Laporan Bulanan</div>
+            <h1>Rekap Kehadiran</h1>
+            <p class="subtitle">Ringkasan lengkap kehadiran karyawan, siap unduh sebagai PDF</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary"><i class="ti ti-mail"></i> Kirim via email</button>
+            <button class="btn btn-primary" onclick="showToast('PDF berhasil diunduh: rekap-mei-2026.pdf')">
+              <i class="ti ti-file-download"></i> Unduh PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="recap-doc">
+          <div class="recap-header">
+            <div>
+              <div class="recap-title">Rekapitulasi Kehadiran <em>Bulanan</em></div>
+              <div class="recap-meta">Periode <strong>1 Mei – 31 Mei 2026</strong> · Dicetak <strong>13 Jun 2026</strong></div>
+            </div>
+            <div class="recap-month-nav">
+              <button><i class="ti ti-chevron-left"></i></button>
+              <span class="current">MEI 2026</span>
+              <button><i class="ti ti-chevron-right"></i></button>
+            </div>
+          </div>
+
+          <div class="recap-employee">
+            <div class="avatar avatar-lg">RA</div>
+            <div class="info">
+              <div class="name">Rey Aditya Pratama</div>
+              <div class="role">Staff Operasional · Departemen Operasional · NIK 2024001</div>
+            </div>
+            <div class="rate">
+              <div class="k">Tingkat kehadiran</div>
+              <div class="v">95%</div>
+            </div>
+          </div>
+
+          <div class="section-label">Ringkasan kategori</div>
+          <div class="recap-stats">
+            <div class="recap-stat present"><div class="k">Hadir</div><div class="v">19</div></div>
+            <div class="recap-stat info"><div class="k">Cuti</div><div class="v">2</div></div>
+            <div class="recap-stat"><div class="k">Izin</div><div class="v">1</div></div>
+            <div class="recap-stat"><div class="k">Sakit</div><div class="v">0</div></div>
+            <div class="recap-stat alpha"><div class="k">Alpha</div><div class="v">0</div></div>
+            <div class="recap-stat late"><div class="k">Telat</div><div class="v">3</div></div>
+          </div>
+
+          <div class="recap-chart">
+            <svg width="180" height="180" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="70" fill="none" stroke="var(--surface)" stroke-width="20"/>
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#2F6F4F" stroke-width="20" stroke-dasharray="378 440" stroke-dashoffset="0" transform="rotate(-90 90 90)"/>
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#2C4D7D" stroke-width="20" stroke-dasharray="40 440" stroke-dashoffset="-378" transform="rotate(-90 90 90)"/>
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#B8651B" stroke-width="20" stroke-dasharray="20 440" stroke-dashoffset="-418" transform="rotate(-90 90 90)"/>
+              <text x="90" y="84" text-anchor="middle" font-family="Crimson Pro" font-size="36" font-weight="500" fill="#1A1A1F">22</text>
+              <text x="90" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9E9CA3" letter-spacing="1.5">HARI KERJA</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-row"><span class="sw" style="background: #2F6F4F;"></span><span>Hadir</span><span class="pct">19 hari · 86%</span></div>
+              <div class="legend-row"><span class="sw" style="background: #2C4D7D;"></span><span>Cuti</span><span class="pct">2 hari · 9%</span></div>
+              <div class="legend-row"><span class="sw" style="background: #B8651B;"></span><span>Izin</span><span class="pct">1 hari · 5%</span></div>
+              <div class="legend-row" style="padding-top: 10px; border-top: 1px solid var(--rule); color: var(--ink-3);"><span class="sw" style="background: var(--rule);"></span><span>Sakit + Alpha</span><span class="pct" style="color: var(--ink-3);">0 hari</span></div>
+            </div>
+          </div>
+
+          <div class="section-label">Ringkasan jam kerja</div>
+          <div class="work-hours">
+            <div class="wh-cell">
+              <div class="k">Total jam kerja</div>
+              <div class="v">152<span style="font-size: 14px; color: var(--ink-3);">j 0m</span></div>
+            </div>
+            <div class="wh-cell">
+              <div class="k">Jam lembur</div>
+              <div class="v">8<span style="font-size: 14px; color: var(--ink-3);">j 0m</span></div>
+            </div>
+            <div class="wh-cell" style="border-left-color: var(--late);">
+              <div class="k">Total keterlambatan</div>
+              <div class="v" style="color: var(--late);">24<span style="font-size: 14px; color: var(--ink-3);">m</span></div>
+            </div>
+            <div class="wh-cell">
+              <div class="k">Pulang lebih cepat</div>
+              <div class="v">0<span style="font-size: 14px; color: var(--ink-3);">x</span></div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+            <div class="section-label" style="margin-bottom: 0;">Detail presensi harian</div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary btn-sm"><i class="ti ti-file-spreadsheet"></i> Export Excel</button>
+              <button class="btn btn-secondary btn-sm"><i class="ti ti-filter"></i> Filter</button>
+            </div>
+          </div>
+          <div class="ledger-table" style="margin-top: 12px;">
+            <div class="head">
+              <span>Tanggal</span>
+              <span>Hari</span>
+              <span>Masuk</span>
+              <span>Pulang</span>
+              <span>Durasi</span>
+              <span>Status</span>
+              <span>Catatan</span>
+            </div>
+            <div class="row"><span class="date">02 Mei</span><span class="day">Senin</span><span class="num">08:02</span><span class="num">17:15</span><span class="num">9j 13m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">03 Mei</span><span class="day">Selasa</span><span class="num" style="color: var(--late);">08:18</span><span class="num">17:30</span><span class="num">9j 12m</span><span><span class="pill pill-late">Telat 3m</span></span><span class="note">Macet di Pasteur</span></div>
+            <div class="row"><span class="date">04 Mei</span><span class="day">Rabu</span><span class="num muted">—</span><span class="num muted">—</span><span class="num muted">—</span><span><span class="pill pill-info">Cuti</span></span><span class="note">Cuti tahunan</span></div>
+            <div class="row"><span class="date">05 Mei</span><span class="day">Kamis</span><span class="num muted">—</span><span class="num muted">—</span><span class="num muted">—</span><span><span class="pill pill-info">Cuti</span></span><span class="note">Cuti tahunan</span></div>
+            <div class="row"><span class="date">06 Mei</span><span class="day">Jumat</span><span class="num">07:58</span><span class="num">18:45</span><span class="num">10j 47m</span><span><span class="pill pill-present">Lembur</span></span><span class="note">Lembur 1j 45m</span></div>
+            <div class="row"><span class="date">09 Mei</span><span class="day">Senin</span><span class="num">08:00</span><span class="num">17:00</span><span class="num">9j 0m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">10 Mei</span><span class="day">Selasa</span><span class="num" style="color: var(--late);">08:15</span><span class="num">17:25</span><span class="num">9j 10m</span><span><span class="pill pill-late">Telat 15m</span></span><span class="note">Ban kendaraan bocor</span></div>
+            <div class="row"><span class="date">11 Mei</span><span class="day">Rabu</span><span class="num">07:50</span><span class="num">17:10</span><span class="num">9j 20m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">12 Mei</span><span class="day">Kamis</span><span class="num muted">—</span><span class="num muted">—</span><span class="num muted">—</span><span><span class="pill pill-info">Izin</span></span><span class="note">Mengantar orang tua kontrol</span></div>
+            <div class="row"><span class="date">13 Mei</span><span class="day">Jumat</span><span class="num">08:05</span><span class="num">17:08</span><span class="num">9j 3m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">16 Mei</span><span class="day">Senin</span><span class="num">07:55</span><span class="num">17:02</span><span class="num">9j 7m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">17 Mei</span><span class="day">Selasa</span><span class="num">08:00</span><span class="num">17:30</span><span class="num">9j 30m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">18 Mei</span><span class="day">Rabu</span><span class="num">07:58</span><span class="num">17:15</span><span class="num">9j 17m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">19 Mei</span><span class="day">Kamis</span><span class="num">08:05</span><span class="num">17:05</span><span class="num">9j 0m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">20 Mei</span><span class="day">Jumat</span><span class="num" style="color: var(--late);">08:21</span><span class="num">17:25</span><span class="num">9j 4m</span><span><span class="pill pill-late">Telat 6m</span></span><span class="note">Antar anak ke sekolah</span></div>
+            <div class="row"><span class="date">23 Mei</span><span class="day">Senin</span><span class="num">07:52</span><span class="num">17:10</span><span class="num">9j 18m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">24 Mei</span><span class="day">Selasa</span><span class="num">08:00</span><span class="num">17:20</span><span class="num">9j 20m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">25 Mei</span><span class="day">Rabu</span><span class="num">07:58</span><span class="num">17:05</span><span class="num">9j 7m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">26 Mei</span><span class="day">Kamis</span><span class="num">08:02</span><span class="num">18:10</span><span class="num">10j 8m</span><span><span class="pill pill-present">Lembur</span></span><span class="note">Lembur 1j 10m</span></div>
+            <div class="row"><span class="date">27 Mei</span><span class="day">Jumat</span><span class="num">08:00</span><span class="num">17:00</span><span class="num">9j 0m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">30 Mei</span><span class="day">Senin</span><span class="num">07:55</span><span class="num">17:08</span><span class="num">9j 13m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+            <div class="row"><span class="date">31 Mei</span><span class="day">Selasa</span><span class="num">08:03</span><span class="num">17:15</span><span class="num">9j 12m</span><span><span class="pill pill-present">Hadir</span></span><span class="note">—</span></div>
+          </div>
+
+          <div class="recap-footer">
+            <span>Dokumen 1 / 1</span>
+            <span>SIA Absensi · digenerasi otomatis</span>
+            <span>halaman terverifikasi sistem</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MANAGER: DASHBOARD ===== -->
+      <section class="screen" data-screen="mgr-dashboard">
+        <div class="company-banner">
+          <div class="icon"><i class="ti ti-speakerphone"></i></div>
+          <div class="content">
+            <div class="title">Pengumuman <span class="tag">DARI HR</span></div>
+            <div class="msg">Tanggal 17 Juni 2026 adalah cuti bersama Idul Adha. Karyawan yang ingin tambahan libur silakan ajukan cuti tahunan maksimal H−3.</div>
+          </div>
+          <div class="meta">Diperbarui<br><strong style="color: var(--ink);">11 Jun 2026</strong></div>
+        </div>
+
+        <h1 class="greet">Selamat pagi, <em>Bu Sari.</em></h1>
+        <p class="greet-sub">Ada 5 pengajuan cuti yang menunggu persetujuan Anda hari ini.</p>
+
+        <div class="identity-strip">
+          <div class="id-avatar">SW</div>
+          <div class="id-info">
+            <div class="id-name">Sari Wulandari, S.E. <span class="id-nik">NIK 2019004</span></div>
+            <div class="id-role">Manager Operasional · Departemen Operasional</div>
+            <div class="id-badges">
+              <span class="pill pill-present">Karyawan Tetap</span>
+              <span class="pill pill-info">7 tahun 3 bulan masa kerja</span>
+              <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">12 anggota tim</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">Anggota tim</div><div class="v">12</div><div class="delta">Departemen Operasional</div></div>
+          <div class="kpi"><div class="k">Hadir hari ini</div><div class="v">10<span class="unit">/12</span></div><div class="delta up">83% kehadiran</div></div>
+          <div class="kpi"><div class="k">Sedang cuti</div><div class="v">2</div><div class="delta">Rey, Andika</div></div>
+          <div class="kpi"><div class="k">Menunggu approval</div><div class="v" style="color: var(--alpha);">5</div><div class="delta down"><i class="ti ti-arrow-up-right"></i> +2 hari ini</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">Status tim hari ini</div>
+              <span class="card-link">Lihat semua →</span>
+            </div>
+            <div class="activity">
+              <div class="row">
+                <div class="avatar">AD</div>
+                <div class="body"><div class="title">Andi Darmawan</div><div class="meta">Check-in · 07:55</div></div>
+                <div class="right"><span class="pill pill-present">Hadir</span></div>
+              </div>
+              <div class="row">
+                <div class="avatar">RA</div>
+                <div class="body"><div class="title">Rey Aditya</div><div class="meta">Check-in · 08:02</div></div>
+                <div class="right"><span class="pill pill-present">Hadir</span></div>
+              </div>
+              <div class="row">
+                <div class="avatar">DM</div>
+                <div class="body"><div class="title">Dina Maharani</div><div class="meta">Check-in · 08:14</div></div>
+                <div class="right"><span class="pill pill-late">Telat 14m</span></div>
+              </div>
+              <div class="row">
+                <div class="avatar">AN</div>
+                <div class="body"><div class="title">Andika Nugroho</div><div class="meta">Cuti tahunan · sampai 14 Jun</div></div>
+                <div class="right"><span class="pill pill-info">Cuti</span></div>
+              </div>
+              <div class="row">
+                <div class="avatar">FH</div>
+                <div class="body"><div class="title">Fitri Handayani</div><div class="meta">Belum check-in</div></div>
+                <div class="right"><span class="pill pill-pending">Menunggu</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom: 16px;">
+              <div class="card-h">
+                <div class="card-title">Persetujuan menunggu</div>
+                <span class="card-link" onclick="goTo('mgr-approval')">Buka semua →</span>
+              </div>
+              <div class="activity">
+                <div class="row" style="padding: 10px 0;">
+                  <div class="avatar">RA</div>
+                  <div class="body"><div class="title">Rey Aditya · cuti tahunan</div><div class="meta">20–21 Jun · 2 hari</div></div>
+                  <div class="right"><button class="btn btn-sm btn-success">Setujui</button></div>
+                </div>
+                <div class="row" style="padding: 10px 0;">
+                  <div class="avatar">DM</div>
+                  <div class="body"><div class="title">Dina Maharani · izin</div><div class="meta">17 Jun · 1 hari</div></div>
+                  <div class="right"><button class="btn btn-sm btn-success">Setujui</button></div>
+                </div>
+                <div class="row" style="padding: 10px 0;">
+                  <div class="avatar">YS</div>
+                  <div class="body"><div class="title">Yoga Saputra · sakit</div><div class="meta">13 Jun · 1 hari · surat dokter</div></div>
+                  <div class="right"><button class="btn btn-sm btn-success">Setujui</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MANAGER/HR: APPROVAL QUEUE ===== -->
+      <section class="screen" data-screen="mgr-approval">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Antrian Persetujuan</div>
+            <h1>Persetujuan Cuti</h1>
+            <p class="subtitle">Tinjau dan setujui pengajuan dari anggota tim Anda</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary"><i class="ti ti-filter"></i> Filter</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active">Menunggu <span class="count">5</span></div>
+          <div class="tab">Disetujui <span class="count">23</span></div>
+          <div class="tab">Ditolak <span class="count">2</span></div>
+        </div>
+
+        <div class="request-card">
+          <div class="request-body">
+            <div class="avatar avatar-lg">RA</div>
+            <div class="request-info">
+              <div class="top">
+                <span class="name">Rey Aditya Pratama</span>
+                <span class="role">Staff Operasional</span>
+                <span class="pill pill-info">Cuti tahunan</span>
+              </div>
+              <div class="detail">
+                <span class="mono">20 Jun – 21 Jun 2026</span> · 2 hari · diajukan 13 Jun, 09:14
+              </div>
+              <div class="reason">"Acara pernikahan saudara di Yogyakarta. Sudah berkoordinasi dengan tim untuk hand-over pekerjaan."</div>
+            </div>
+          </div>
+          <div class="request-actions">
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-file"></i> Detail</button>
+            <button class="btn btn-danger btn-sm" onclick="showToast('Pengajuan ditolak')"><i class="ti ti-x"></i> Tolak</button>
+            <button class="btn btn-success btn-sm" onclick="showToast('Pengajuan Rey Aditya disetujui · Laporan terkirim ke HR')"><i class="ti ti-check"></i> Setujui</button>
+          </div>
+        </div>
+
+        <div class="request-card">
+          <div class="request-body">
+            <div class="avatar avatar-lg">DM</div>
+            <div class="request-info">
+              <div class="top">
+                <span class="name">Dina Maharani</span>
+                <span class="role">Staff Operasional</span>
+                <span class="pill pill-pending">Izin</span>
+              </div>
+              <div class="detail">
+                <span class="mono">17 Jun 2026</span> · 1 hari · diajukan 12 Jun, 14:32
+              </div>
+              <div class="reason">"Mengantar orang tua kontrol rutin ke RS Hasan Sadikin."</div>
+            </div>
+          </div>
+          <div class="request-actions">
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-file"></i> Detail</button>
+            <button class="btn btn-danger btn-sm"><i class="ti ti-x"></i> Tolak</button>
+            <button class="btn btn-success btn-sm"><i class="ti ti-check"></i> Setujui</button>
+          </div>
+        </div>
+
+        <div class="request-card">
+          <div class="request-body">
+            <div class="avatar avatar-lg">YS</div>
+            <div class="request-info">
+              <div class="top">
+                <span class="name">Yoga Saputra</span>
+                <span class="role">Staff Operasional</span>
+                <span class="pill pill-alpha">Sakit</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--info);"><i class="ti ti-paperclip" style="font-size: 14px;"></i> surat-dokter.pdf</span>
+              </div>
+              <div class="detail">
+                <span class="mono">13 Jun 2026</span> · 1 hari · diajukan 13 Jun, 06:45
+              </div>
+              <div class="reason">"Demam tinggi, diagnosis Tifus oleh dokter. Surat keterangan terlampir."</div>
+            </div>
+          </div>
+          <div class="request-actions">
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-file"></i> Detail</button>
+            <button class="btn btn-danger btn-sm"><i class="ti ti-x"></i> Tolak</button>
+            <button class="btn btn-success btn-sm"><i class="ti ti-check"></i> Setujui</button>
+          </div>
+        </div>
+
+        <div class="request-card">
+          <div class="request-body">
+            <div class="avatar avatar-lg">FH</div>
+            <div class="request-info">
+              <div class="top">
+                <span class="name">Fitri Handayani</span>
+                <span class="role">Staff Operasional</span>
+                <span class="pill pill-info">Cuti tahunan</span>
+              </div>
+              <div class="detail">
+                <span class="mono">25 Jun – 28 Jun 2026</span> · 4 hari · diajukan 11 Jun, 16:20
+              </div>
+              <div class="reason">"Liburan keluarga ke Bali. Pengajuan jauh hari untuk memudahkan koordinasi tim."</div>
+            </div>
+          </div>
+          <div class="request-actions">
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-file"></i> Detail</button>
+            <button class="btn btn-danger btn-sm"><i class="ti ti-x"></i> Tolak</button>
+            <button class="btn btn-success btn-sm"><i class="ti ti-check"></i> Setujui</button>
+          </div>
+        </div>
+
+        <div class="request-card">
+          <div class="request-body">
+            <div class="avatar avatar-lg">BS</div>
+            <div class="request-info">
+              <div class="top">
+                <span class="name">Bambang Suprapto</span>
+                <span class="role">Staff Operasional</span>
+                <span class="pill pill-info">Dinas luar</span>
+              </div>
+              <div class="detail">
+                <span class="mono">16 Jun – 18 Jun 2026</span> · 3 hari · diajukan 09 Jun, 10:15
+              </div>
+              <div class="reason">"Pertemuan dengan vendor di Jakarta untuk project WPP STREAM 2026."</div>
+            </div>
+          </div>
+          <div class="request-actions">
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-file"></i> Detail</button>
+            <button class="btn btn-danger btn-sm"><i class="ti ti-x"></i> Tolak</button>
+            <button class="btn btn-success btn-sm"><i class="ti ti-check"></i> Setujui</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MANAGER: TEAM ===== -->
+      <section class="screen" data-screen="mgr-team">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Tim Saya</div>
+            <h1>Departemen Operasional</h1>
+            <p class="subtitle">12 anggota tim · Periode Juni 2026</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary"><i class="ti ti-download"></i> Export</button>
+            <button class="btn btn-primary" onclick="goTo('mgr-rekap')"><i class="ti ti-report-analytics"></i> Lihat rekap tim</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-input">
+            <i class="ti ti-search"></i>
+            <input placeholder="Cari nama, NIK, atau jabatan anggota tim...">
+          </div>
+          <button class="filter-chip"><i class="ti ti-briefcase"></i> Jabatan <i class="ti ti-chevron-down" style="font-size: 14px;"></i></button>
+          <button class="filter-chip"><i class="ti ti-circle-check"></i> Status hari ini <i class="ti ti-chevron-down" style="font-size: 14px;"></i></button>
+          <button class="filter-chip"><i class="ti ti-sort-descending"></i> Tingkat kehadiran <i class="ti ti-chevron-down" style="font-size: 14px;"></i></button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>NIK</th>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Jabatan</th>
+                <th>Mulai kerja</th>
+                <th>Kehadiran</th>
+                <th>Status hari ini</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">2022004</td>
+                <td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">BS</div>Bambang Suprapto</div></td>
+                <td style="color: var(--ink-2);">b.suprapto@perusahaan.co.id</td>
+                <td>Senior Staff</td>
+                <td class="num">15 Mar 2022</td>
+                <td class="num" style="color: var(--present); font-weight: 500;">95%</td>
+                <td><span class="pill pill-info">Dinas luar</span></td>
+                <td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td>
+              </tr>
+              <tr>
+                <td class="num">2023007</td>
+                <td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">AD</div>Andi Darmawan</div></td>
+                <td style="color: var(--ink-2);">andi.d@perusahaan.co.id</td>
+                <td>Senior Staff</td>
+                <td class="num">02 Jun 2023</td>
+                <td class="num" style="color: var(--present); font-weight: 500;">100%</td>
+                <td><span class="pill pill-present">Hadir</span></td>
+                <td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td>
+              </tr>
+              <tr>
+                <td class="num">2023012</td>
+                <td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">AN</div>Andika Nugroho</div></td>
+                <td style="color: var(--ink-2);">andika.n@perusahaan.co.id</td>
+                <td>Staff</td>
+                <td class="num">10 Aug 2023</td>
+                <td class="num" style="color: var(--present); font-weight: 500;">93%</td>
+                <td><span class="pill pill-info">Cuti</span></td>
+                <td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td>
+              </tr>
+              <tr>
+                <td class="num">2024001</td>
+                <td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">RA</div>Rey Aditya Pratama</div></td>
+                <td style="color: var(--ink-2);">rey.aditya@perusahaan.co.id</td>
+                <td>Staff</td>
+                <td class="num">04 Jan 2024</td>
+                <td class="num" style="color: var(--present); font-weight: 500;">95%</td>
+                <td><span class="pill pill-present">Hadir</span></td>
+                <td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td>
+              </tr>
+              <tr>
+                <td class="num">2024003</td>
+                <td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">DM</div>Dina Maharani</div></td>
+                <td style="color: var(--ink-2);">dina.m@perusahaan.co.id</td>
+                <td>Staff</td>
+                <td class="num">15 Feb 2024</td>
+                <td class="num" style="color: var(--late); font-weight: 500;">90%</td>
+                <td><span class="pill pill-late">Telat 14m</span></td>
+                <td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td>
+              </tr>
+              <tr>
+                <td class="num">2024005</td>
+                <td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">FH</div>Fitri Handayani</div></td>
+                <td style="color: var(--ink-2);">fitri.h@perusahaan.co.id</td>
+                <td>Staff</td>
+                <td class="num">20 Mar 2024</td>
+                <td class="num" style="color: var(--present); font-weight: 500;">92%</td>
+                <td><span class="pill pill-pending">Belum check-in</span></td>
+                <td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td>
+              </tr>
+              <tr>
+                <td class="num">2024008</td>
+                <td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">NL</div>Nadia Larasati</div></td>
+                <td style="color: var(--ink-2);">nadia.l@perusahaan.co.id</td>
+                <td>Staff</td>
+                <td class="num">02 May 2024</td>
+                <td class="num" style="color: var(--present); font-weight: 500;">100%</td>
+                <td><span class="pill pill-present">Hadir</span></td>
+                <td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td>
+              </tr>
+              <tr>
+                <td class="num">2025001</td>
+                <td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">YS</div>Yoga Saputra</div></td>
+                <td style="color: var(--ink-2);">yoga.s@perusahaan.co.id</td>
+                <td>Junior Staff</td>
+                <td class="num">10 Jan 2025</td>
+                <td class="num" style="color: var(--present); font-weight: 500;">96%</td>
+                <td><span class="pill pill-alpha">Sakit</span></td>
+                <td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2);">
+          <span>Menampilkan 8 dari 12 anggota tim</span>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button class="btn btn-secondary btn-sm" disabled style="opacity: 0.5;"><i class="ti ti-chevron-left"></i></button>
+            <span class="mono">1 / 2</span>
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-chevron-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HR: DASHBOARD ===== -->
+      <section class="screen" data-screen="hr-dashboard">
+        <div class="company-banner">
+          <div class="icon"><i class="ti ti-speakerphone"></i></div>
+          <div class="content">
+            <div class="title">Pengumuman <span class="tag">AKTIF</span></div>
+            <div class="msg">Tanggal 17 Juni 2026 adalah cuti bersama Idul Adha. Karyawan yang ingin tambahan libur silakan ajukan cuti tahunan maksimal H−3.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="goTo('hr-settings'); setTimeout(() =&gt; document.getElementById('bannerEditor')?.scrollIntoView({behavior: 'smooth'}), 100);"><i class="ti ti-edit"></i> Edit pengumuman</button>
+        </div>
+
+        <h1 class="greet">Selamat pagi, <em>HR.</em></h1>
+        <p class="greet-sub">Ringkasan kehadiran perusahaan untuk Sabtu, 13 Juni 2026.</p>
+
+        <div class="identity-strip">
+          <div class="id-avatar">IP</div>
+          <div class="id-info">
+            <div class="id-name">Indah Permatasari, S.Psi. <span class="id-nik">NIK 2018002</span></div>
+            <div class="id-role">HR Manager · Departemen HR &amp; Admin</div>
+            <div class="id-badges">
+              <span class="pill pill-present">Karyawan Tetap</span>
+              <span class="pill pill-info">7 tahun 10 bulan masa kerja</span>
+              <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">147 karyawan aktif</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">Total karyawan</div><div class="v">147</div><div class="delta">5 departemen</div></div>
+          <div class="kpi"><div class="k">Hadir hari ini</div><div class="v" style="color: var(--present);">128<span class="unit">/147</span></div><div class="delta up">87% kehadiran</div></div>
+          <div class="kpi"><div class="k">Sedang cuti / izin</div><div class="v">12</div><div class="delta">8 cuti · 4 izin</div></div>
+          <div class="kpi"><div class="k">Telat hari ini</div><div class="v" style="color: var(--late);">7</div><div class="delta down">Total 89 menit</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">Kehadiran per departemen</div>
+              <span class="card-link">Detail →</span>
+            </div>
+            <div class="dept-bars">
+              <div class="dept-bar"><span>Operasional</span><div class="bar"><div style="width: 92%;"></div></div><span class="pct">92%</span></div>
+              <div class="dept-bar"><span>IT &amp; Engineering</span><div class="bar"><div style="width: 89%;"></div></div><span class="pct">89%</span></div>
+              <div class="dept-bar"><span>Marketing</span><div class="bar"><div style="width: 85%;"></div></div><span class="pct">85%</span></div>
+              <div class="dept-bar"><span>Keuangan</span><div class="bar"><div style="width: 95%;"></div></div><span class="pct">95%</span></div>
+              <div class="dept-bar"><span>HR &amp; Admin</span><div class="bar"><div style="width: 88%;"></div></div><span class="pct">88%</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">Distribusi status hari ini</div>
+            </div>
+            <div style="display: flex; gap: 24px; align-items: center; padding: 16px 0;">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="55" fill="none" stroke="var(--rule)" stroke-width="16"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#2F6F4F" stroke-width="16" stroke-dasharray="301 346" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#B8651B" stroke-width="16" stroke-dasharray="16 346" stroke-dashoffset="-301" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#2C4D7D" stroke-width="16" stroke-dasharray="28 346" stroke-dashoffset="-317" transform="rotate(-90 70 70)"/>
+                <text x="70" y="68" text-anchor="middle" font-family="Crimson Pro" font-size="28" font-weight="500" fill="#1A1A1F">147</text>
+                <text x="70" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#9E9CA3" letter-spacing="1.2">KARYAWAN</text>
+              </svg>
+              <div class="donut-legend" style="flex: 1;">
+                <div class="legend-row"><span class="sw" style="background: #2F6F4F;"></span><span>Hadir</span><span class="pct">128</span></div>
+                <div class="legend-row"><span class="sw" style="background: #B8651B;"></span><span>Telat</span><span class="pct">7</span></div>
+                <div class="legend-row"><span class="sw" style="background: #2C4D7D;"></span><span>Cuti / izin</span><span class="pct">12</span></div>
+                <div class="legend-row" style="color: var(--ink-3);"><span class="sw" style="background: var(--rule);"></span><span>Belum check-in</span><span class="pct" style="color: var(--ink-3);">0</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <div class="card-h">
+            <div class="card-title">Aksi yang perlu perhatian</div>
+          </div>
+          <div class="activity">
+            <div class="row">
+              <div class="icon icon-late"><i class="ti ti-alert-triangle"></i></div>
+              <div class="body">
+                <div class="title">12 pengajuan cuti menunggu approval</div>
+                <div class="meta">5 dari Operasional · 4 dari IT · 3 dari Marketing</div>
+              </div>
+              <button class="btn btn-sm btn-secondary" onclick="goTo('mgr-approval')">Tinjau →</button>
+            </div>
+            <div class="row">
+              <div class="icon icon-info"><i class="ti ti-clock"></i></div>
+              <div class="body">
+                <div class="title">Rekap bulan Mei siap dicetak</div>
+                <div class="meta">147 dokumen rekap karyawan</div>
+              </div>
+              <button class="btn btn-sm btn-secondary" onclick="goTo('recap')">Buka →</button>
+            </div>
+            <div class="row">
+              <div class="icon icon-neutral"><i class="ti ti-user-plus"></i></div>
+              <div class="body">
+                <div class="title">2 karyawan baru bulan ini</div>
+                <div class="meta">Belum lengkapi data master</div>
+              </div>
+              <button class="btn btn-sm btn-secondary" onclick="goTo('hr-master')">Kelola →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HR: MASTER DATA ===== -->
+      <section class="screen" data-screen="hr-master">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Master Data</div>
+            <h1>Data Karyawan</h1>
+            <p class="subtitle">147 karyawan aktif · 2 belum verifikasi</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary"><i class="ti ti-download"></i> Export</button>
+            <button class="btn btn-primary"><i class="ti ti-plus"></i> Tambah karyawan</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-input">
+            <i class="ti ti-search"></i>
+            <input placeholder="Cari nama, NIK, atau departemen...">
+          </div>
+          <button class="filter-chip"><i class="ti ti-building"></i> Departemen <i class="ti ti-chevron-down" style="font-size: 14px;"></i></button>
+          <button class="filter-chip"><i class="ti ti-briefcase"></i> Jabatan <i class="ti ti-chevron-down" style="font-size: 14px;"></i></button>
+          <button class="filter-chip"><i class="ti ti-circle-check"></i> Status <i class="ti ti-chevron-down" style="font-size: 14px;"></i></button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th>NIK</th><th>Nama</th><th>Email</th><th>Departemen</th><th>Jabatan</th><th>Mulai kerja</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">2022004</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">BS</div>Bambang Suprapto</div></td><td style="color: var(--ink-2);">b.suprapto@perusahaan.co.id</td><td>Operasional</td><td>Senior Staff</td><td class="num">15 Mar 2022</td><td><span class="pill pill-present">Aktif</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2023007</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">AD</div>Andi Darmawan</div></td><td style="color: var(--ink-2);">andi.d@perusahaan.co.id</td><td>Operasional</td><td>Senior Staff</td><td class="num">02 Jun 2023</td><td><span class="pill pill-present">Aktif</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2023012</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">AN</div>Andika Nugroho</div></td><td style="color: var(--ink-2);">andika.n@perusahaan.co.id</td><td>Operasional</td><td>Staff</td><td class="num">10 Aug 2023</td><td><span class="pill pill-present">Aktif</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2024001</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">RA</div>Rey Aditya Pratama</div></td><td style="color: var(--ink-2);">rey.aditya@perusahaan.co.id</td><td>Operasional</td><td>Staff</td><td class="num">04 Jan 2024</td><td><span class="pill pill-present">Aktif</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2024003</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">DM</div>Dina Maharani</div></td><td style="color: var(--ink-2);">dina.m@perusahaan.co.id</td><td>Operasional</td><td>Staff</td><td class="num">15 Feb 2024</td><td><span class="pill pill-present">Aktif</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2024005</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">FH</div>Fitri Handayani</div></td><td style="color: var(--ink-2);">fitri.h@perusahaan.co.id</td><td>Operasional</td><td>Staff</td><td class="num">20 Mar 2024</td><td><span class="pill pill-present">Aktif</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2024008</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">NL</div>Nadia Larasati</div></td><td style="color: var(--ink-2);">nadia.l@perusahaan.co.id</td><td>Operasional</td><td>Staff</td><td class="num">02 May 2024</td><td><span class="pill pill-present">Aktif</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2025001</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">YS</div>Yoga Saputra</div></td><td style="color: var(--ink-2);">yoga.s@perusahaan.co.id</td><td>Operasional</td><td>Junior Staff</td><td class="num">10 Jan 2025</td><td><span class="pill pill-present">Aktif</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2026001</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">PR</div>Putri Rahmawati</div></td><td style="color: var(--ink-2);">putri.r@perusahaan.co.id</td><td>Marketing</td><td>Junior Staff</td><td class="num">01 Jun 2026</td><td><span class="pill pill-pending">Belum verifikasi</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              <tr><td class="num">2026002</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">RH</div>Rizky Hidayat</div></td><td style="color: var(--ink-2);">rizky.h@perusahaan.co.id</td><td>IT &amp; Engineering</td><td>Junior Staff</td><td class="num">03 Jun 2026</td><td><span class="pill pill-pending">Belum verifikasi</span></td><td style="text-align: right;"><i class="ti ti-dots" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2);">
+          <span>Menampilkan 10 dari 147 karyawan</span>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button class="btn btn-secondary btn-sm" disabled style="opacity: 0.5;"><i class="ti ti-chevron-left"></i></button>
+            <span class="mono">1 / 15</span>
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-chevron-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HR: SETTINGS ===== -->
+      <section class="screen" data-screen="hr-settings">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Konfigurasi Sistem</div>
+            <h1>Pengaturan</h1>
+            <p class="subtitle">Konfigurasi jam kerja, kebijakan cuti, dan kalender perusahaan</p>
+          </div>
+        </div>
+
+        <div class="card" id="bannerEditor" style="margin-bottom: 16px; border-left: 4px solid var(--info);">
+          <div class="card-h">
+            <div>
+              <div class="card-title">Pengumuman perusahaan</div>
+              <div style="font-size: 12px; color: var(--ink-3); margin-top: 4px;">Tampil di beranda semua karyawan, manager, dan HR</div>
+            </div>
+            <span class="pill pill-info">Aktif</span>
+          </div>
+          <div class="form-row">
+            <div class="field" style="margin: 0;">
+              <label>Judul pengumuman</label>
+              <input value="Pengumuman">
+            </div>
+            <div class="field" style="margin: 0;">
+              <label>Berlaku sampai</label>
+              <input type="date" value="2026-06-18">
+            </div>
+          </div>
+          <div class="field">
+            <label>Isi pengumuman</label>
+            <textarea rows="3">Tanggal 17 Juni 2026 adalah cuti bersama Idul Adha. Karyawan yang ingin tambahan libur silakan ajukan cuti tahunan maksimal H−3.</textarea>
+          </div>
+          <div class="field">
+            <label>Tingkat prioritas</label>
+            <div style="display: flex; gap: 6px;">
+              <button class="filter-chip" style="background: var(--info-bg); color: var(--info); border-color: var(--info);">Informasi</button>
+              <button class="filter-chip">Penting</button>
+              <button class="filter-chip">Mendesak</button>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <button class="btn btn-primary" onclick="showToast('Pengumuman berhasil diperbarui dan tampil di semua dashboard')">
+              <i class="ti ti-device-floppy"></i> Simpan perubahan
+            </button>
+            <button class="btn btn-secondary"><i class="ti ti-eye-off"></i> Sembunyikan</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">Jam kerja standar</div>
+            </div>
+            <div class="form-row">
+              <div class="field" style="margin: 0;"><label>Jam masuk</label><input type="time" value="08:00"></div>
+              <div class="field" style="margin: 0;"><label>Jam pulang</label><input type="time" value="17:00"></div>
+            </div>
+            <div class="form-row">
+              <div class="field" style="margin: 0;"><label>Toleransi telat</label><input value="15 menit"></div>
+              <div class="field" style="margin: 0;"><label>Istirahat</label><input value="60 menit"></div>
+            </div>
+            <div class="field">
+              <label>Hari kerja</label>
+              <div style="display: flex; gap: 6px;">
+                <button class="filter-chip" style="background: var(--ink); color: var(--paper); border-color: var(--ink);">Sen</button>
+                <button class="filter-chip" style="background: var(--ink); color: var(--paper); border-color: var(--ink);">Sel</button>
+                <button class="filter-chip" style="background: var(--ink); color: var(--paper); border-color: var(--ink);">Rab</button>
+                <button class="filter-chip" style="background: var(--ink); color: var(--paper); border-color: var(--ink);">Kam</button>
+                <button class="filter-chip" style="background: var(--ink); color: var(--paper); border-color: var(--ink);">Jum</button>
+                <button class="filter-chip">Sab</button>
+                <button class="filter-chip">Min</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">Kebijakan cuti</div>
+            </div>
+            <div class="form-row">
+              <div class="field" style="margin: 0;"><label>Cuti tahunan (hari)</label><input value="12"></div>
+              <div class="field" style="margin: 0;"><label>Cuti sakit max</label><input value="14 hari/tahun"></div>
+            </div>
+            <div class="form-row">
+              <div class="field" style="margin: 0;"><label>Pengajuan minimum</label><input value="H−3 hari kerja"></div>
+              <div class="field" style="margin: 0;"><label>Reset saldo</label><input value="31 Desember"></div>
+            </div>
+            <div class="field">
+              <label>Approval workflow</label>
+              <select><option>Atasan langsung saja</option><option>Atasan + HR (untuk cuti ≥3 hari)</option><option>Atasan + HR + Direktur</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <div class="card-h">
+            <div class="card-title">Hari libur nasional 2026</div>
+            <span class="card-link">Tambah hari libur →</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <div style="padding: 10px 14px; background: var(--surface-2); border-radius: var(--r-sm); display: flex; justify-content: space-between; font-size: 13px;"><span>01 Jan</span><span style="color: var(--ink-2);">Tahun Baru</span></div>
+            <div style="padding: 10px 14px; background: var(--surface-2); border-radius: var(--r-sm); display: flex; justify-content: space-between; font-size: 13px;"><span>14 Feb</span><span style="color: var(--ink-2);">Imlek</span></div>
+            <div style="padding: 10px 14px; background: var(--surface-2); border-radius: var(--r-sm); display: flex; justify-content: space-between; font-size: 13px;"><span>11 Mar</span><span style="color: var(--ink-2);">Nyepi</span></div>
+            <div style="padding: 10px 14px; background: var(--surface-2); border-radius: var(--r-sm); display: flex; justify-content: space-between; font-size: 13px;"><span>03 Apr</span><span style="color: var(--ink-2);">Wafat Isa Al Masih</span></div>
+            <div style="padding: 10px 14px; background: var(--surface-2); border-radius: var(--r-sm); display: flex; justify-content: space-between; font-size: 13px;"><span>01 Mei</span><span style="color: var(--ink-2);">Hari Buruh</span></div>
+            <div style="padding: 10px 14px; background: var(--surface-2); border-radius: var(--r-sm); display: flex; justify-content: space-between; font-size: 13px;"><span>17 Agt</span><span style="color: var(--ink-2);">HUT Kemerdekaan</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PROFILE (all roles) ===== -->
+      <section class="screen" data-screen="profile">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Pengaturan Akun</div>
+            <h1>Akun</h1>
+            <p class="subtitle">Kelola informasi pribadi dan pengaturan akun Anda</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary"><i class="ti ti-key"></i> Ganti kata sandi</button>
+            <button class="btn btn-primary" onclick="showToast('Perubahan profil berhasil disimpan')"><i class="ti ti-device-floppy"></i> Simpan perubahan</button>
+          </div>
+        </div>
+
+        <div class="profile-header">
+          <div class="profile-avatar-lg" id="profileAvatar">RA</div>
+          <div class="profile-id-card">
+            <div class="name-row">
+              <div class="name" id="profileName">Rey Aditya Pratama</div>
+              <div class="nik" id="profileNik">NIK · 2024001</div>
+            </div>
+            <div class="role-line" id="profileRoleLine">Staff Operasional · Departemen Operasional · Bergabung Jan 2024</div>
+            <div class="badges">
+              <span class="pill pill-present">Aktif</span>
+              <span class="pill pill-info">Karyawan tetap</span>
+              <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">2 tahun masa kerja</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="sec-h">
+            <div class="t">Informasi pribadi</div>
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-edit"></i> Edit</button>
+          </div>
+          <div class="profile-form-grid">
+            <div class="profile-field"><label>Nama lengkap</label><div class="value">Rey Aditya Pratama</div></div>
+            <div class="profile-field"><label>Nama panggilan</label><div class="value">Rey</div></div>
+            <div class="profile-field"><label>Email perusahaan</label><div class="value muted mono">rey.aditya@perusahaan.co.id</div></div>
+            <div class="profile-field"><label>Nomor HP</label><div class="value mono">+62 822-1234-5678</div></div>
+            <div class="profile-field"><label>Tanggal lahir</label><div class="value mono">14 Maret 2001</div></div>
+            <div class="profile-field"><label>Jenis kelamin</label><div class="value">Laki-laki</div></div>
+            <div class="profile-field" style="grid-column: 1 / -1;"><label>Alamat</label><div class="value">Jl. Cihampelas No. 142, Coblong, Bandung, Jawa Barat 40132</div></div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="sec-h">
+            <div class="t">Informasi pekerjaan</div>
+            <span style="font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.12em;">Hanya dapat diubah oleh HR</span>
+          </div>
+          <div class="profile-form-grid">
+            <div class="profile-field"><label>NIK Karyawan</label><div class="value mono">2024001</div></div>
+            <div class="profile-field"><label>Status karyawan</label><div class="value">Karyawan tetap</div></div>
+            <div class="profile-field"><label>Jabatan</label><div class="value">Staff Operasional</div></div>
+            <div class="profile-field"><label>Departemen</label><div class="value">Operasional</div></div>
+            <div class="profile-field"><label>Atasan langsung</label><div class="value">Sari Wulandari · Manager Operasional</div></div>
+            <div class="profile-field"><label>Tanggal masuk</label><div class="value mono">04 Januari 2024</div></div>
+            <div class="profile-field"><label>Masa kerja</label><div class="value mono">2 tahun 5 bulan</div></div>
+            <div class="profile-field"><label>Lokasi kerja</label><div class="value">Kantor Bandung · Hybrid</div></div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="sec-h">
+            <div class="t">Pengaturan akun</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--rule);">
+              <div>
+                <div style="font-weight: 500; font-size: 14px;">Notifikasi email</div>
+                <div style="font-size: 12px; color: var(--ink-2); margin-top: 2px;">Terima pemberitahuan untuk approval cuti dan pengumuman</div>
+              </div>
+              <span class="pill pill-present">Aktif</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--rule);">
+              <div>
+                <div style="font-weight: 500; font-size: 14px;">Notifikasi browser</div>
+                <div style="font-size: 12px; color: var(--ink-2); margin-top: 2px;">Pemberitahuan langsung saat ada aktivitas baru</div>
+              </div>
+              <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">Nonaktif</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-weight: 500; font-size: 14px;">Sesi aktif</div>
+                <div style="font-size: 12px; color: var(--ink-2); margin-top: 2px;">2 perangkat masuk · Chrome (Bandung), Safari iPhone</div>
+              </div>
+              <button class="btn btn-secondary btn-sm">Kelola sesi</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HR: REKAP PER DIVISI ===== -->
+      <section class="screen" data-screen="hr-divisi">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Rekap Kehadiran</div>
+            <h1>Rekap per Divisi</h1>
+            <p class="subtitle">Perbandingan kehadiran dan performa antar departemen · Mei 2026</p>
+          </div>
+          <div class="page-actions">
+            <div class="recap-month-nav">
+              <button><i class="ti ti-chevron-left"></i></button>
+              <span class="current">MEI 2026</span>
+              <button><i class="ti ti-chevron-right"></i></button>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('PDF rekap per divisi berhasil diunduh')"><i class="ti ti-file-download"></i> Unduh PDF</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">Total divisi</div><div class="v">5</div><div class="delta">147 karyawan aktif</div></div>
+          <div class="kpi"><div class="k">Rata-rata kehadiran</div><div class="v" style="color: var(--present);">89.8<span class="unit">%</span></div><div class="delta up"><i class="ti ti-arrow-up-right"></i> +2.1% dari April</div></div>
+          <div class="kpi"><div class="k">Divisi terbaik</div><div class="v" style="font-family: var(--font-serif); font-size: 24px; font-weight: 500;">Keuangan</div><div class="delta up">95% kehadiran</div></div>
+          <div class="kpi"><div class="k">Total telat (menit)</div><div class="v" style="color: var(--late);">412<span class="unit">m</span></div><div class="delta down">Operasional &amp; Marketing</div></div>
+        </div>
+
+        <div class="div-overview">
+          <div class="div-rank-list">
+            <div class="card-h" style="margin-bottom: 4px;">
+              <div class="card-title">Peringkat divisi · Tingkat kehadiran</div>
+              <span class="card-link">Lihat detail →</span>
+            </div>
+            <div class="rank-row top">
+              <span class="rank-num">1</span>
+              <div>
+                <div class="div-name">Keuangan</div>
+                <div class="div-sub">12 karyawan</div>
+              </div>
+              <div class="div-bar"><div style="width: 95%;"></div></div>
+              <span class="div-pct">95%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-num">2</span>
+              <div>
+                <div class="div-name">Operasional</div>
+                <div class="div-sub">42 karyawan</div>
+              </div>
+              <div class="div-bar"><div style="width: 92%;"></div></div>
+              <span class="div-pct">92%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-num">3</span>
+              <div>
+                <div class="div-name">IT &amp; Engineering</div>
+                <div class="div-sub">38 karyawan</div>
+              </div>
+              <div class="div-bar"><div style="width: 89%;"></div></div>
+              <span class="div-pct">89%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-num">4</span>
+              <div>
+                <div class="div-name">HR &amp; Admin</div>
+                <div class="div-sub">9 karyawan</div>
+              </div>
+              <div class="div-bar"><div style="width: 88%;"></div></div>
+              <span class="div-pct">88%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-num">5</span>
+              <div>
+                <div class="div-name">Marketing</div>
+                <div class="div-sub">46 karyawan</div>
+              </div>
+              <div class="div-bar"><div style="width: 85%;"></div></div>
+              <span class="div-pct">85%</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h" style="margin-bottom: 8px;">
+              <div class="card-title">Distribusi karyawan</div>
+            </div>
+            <div style="display: flex; justify-content: center; padding: 8px 0;">
+              <svg width="180" height="180" viewBox="0 0 180 180">
+                <circle cx="90" cy="90" r="70" fill="none" stroke="var(--surface-2)" stroke-width="20"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#2F6F4F" stroke-width="20" stroke-dasharray="138 440" stroke-dashoffset="0" transform="rotate(-90 90 90)"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#2C4D7D" stroke-width="20" stroke-dasharray="126 440" stroke-dashoffset="-138" transform="rotate(-90 90 90)"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#B8651B" stroke-width="20" stroke-dasharray="114 440" stroke-dashoffset="-264" transform="rotate(-90 90 90)"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#7A5F1F" stroke-width="20" stroke-dasharray="36 440" stroke-dashoffset="-378" transform="rotate(-90 90 90)"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#962222" stroke-width="20" stroke-dasharray="26 440" stroke-dashoffset="-414" transform="rotate(-90 90 90)"/>
+                <text x="90" y="84" text-anchor="middle" font-family="Crimson Pro" font-size="36" font-weight="500" fill="#1A1A1F">147</text>
+                <text x="90" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9E9CA3" letter-spacing="1.5">KARYAWAN</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-bottom: 14px; padding-left: 4px;">Detail per divisi</div>
+        <div class="division-grid">
+          <div class="division-card">
+            <div class="head">
+              <div>
+                <div class="name">Operasional</div>
+                <div class="count">42 KARYAWAN · MANAGER: SARI WULANDARI</div>
+              </div>
+              <span class="pill pill-info">#2</span>
+            </div>
+            <div class="big-rate" style="color: var(--present);">92<span class="unit">%</span></div>
+            <div class="rate-trend up"><i class="ti ti-arrow-up-right" style="font-size: 12px;"></i> +1.4% dari April</div>
+            <div class="div-stats">
+              <div class="div-stat"><div class="k">Hadir</div><div class="v">774</div></div>
+              <div class="div-stat"><div class="k">Cuti</div><div class="v" style="color: var(--info);">42</div></div>
+              <div class="div-stat"><div class="k">Telat</div><div class="v" style="color: var(--late);">28</div></div>
+              <div class="div-stat"><div class="k">Alpha</div><div class="v" style="color: var(--alpha);">2</div></div>
+            </div>
+          </div>
+
+          <div class="division-card">
+            <div class="head">
+              <div>
+                <div class="name">IT &amp; Engineering</div>
+                <div class="count">38 KARYAWAN · MANAGER: BUDI SANTOSO</div>
+              </div>
+              <span class="pill pill-info">#3</span>
+            </div>
+            <div class="big-rate" style="color: var(--present);">89<span class="unit">%</span></div>
+            <div class="rate-trend up"><i class="ti ti-arrow-up-right" style="font-size: 12px;"></i> +0.8% dari April</div>
+            <div class="div-stats">
+              <div class="div-stat"><div class="k">Hadir</div><div class="v">678</div></div>
+              <div class="div-stat"><div class="k">Cuti</div><div class="v" style="color: var(--info);">53</div></div>
+              <div class="div-stat"><div class="k">Telat</div><div class="v" style="color: var(--late);">19</div></div>
+              <div class="div-stat"><div class="k">Alpha</div><div class="v" style="color: var(--alpha);">0</div></div>
+            </div>
+          </div>
+
+          <div class="division-card">
+            <div class="head">
+              <div>
+                <div class="name">Marketing</div>
+                <div class="count">46 KARYAWAN · MANAGER: LINDA KUSUMA</div>
+              </div>
+              <span class="pill pill-info">#5</span>
+            </div>
+            <div class="big-rate" style="color: var(--late);">85<span class="unit">%</span></div>
+            <div class="rate-trend down"><i class="ti ti-arrow-down-right" style="font-size: 12px;"></i> −1.2% dari April</div>
+            <div class="div-stats">
+              <div class="div-stat"><div class="k">Hadir</div><div class="v">782</div></div>
+              <div class="div-stat"><div class="k">Cuti</div><div class="v" style="color: var(--info);">95</div></div>
+              <div class="div-stat"><div class="k">Telat</div><div class="v" style="color: var(--late);">41</div></div>
+              <div class="div-stat"><div class="k">Alpha</div><div class="v" style="color: var(--alpha);">3</div></div>
+            </div>
+          </div>
+
+          <div class="division-card">
+            <div class="head">
+              <div>
+                <div class="name">Keuangan</div>
+                <div class="count">12 KARYAWAN · MANAGER: RIANI PRATAMA</div>
+              </div>
+              <span class="pill pill-present">#1</span>
+            </div>
+            <div class="big-rate" style="color: var(--present);">95<span class="unit">%</span></div>
+            <div class="rate-trend up"><i class="ti ti-arrow-up-right" style="font-size: 12px;"></i> +2.5% dari April</div>
+            <div class="div-stats">
+              <div class="div-stat"><div class="k">Hadir</div><div class="v">228</div></div>
+              <div class="div-stat"><div class="k">Cuti</div><div class="v" style="color: var(--info);">10</div></div>
+              <div class="div-stat"><div class="k">Telat</div><div class="v" style="color: var(--late);">2</div></div>
+              <div class="div-stat"><div class="k">Alpha</div><div class="v" style="color: var(--alpha);">0</div></div>
+            </div>
+          </div>
+
+          <div class="division-card" style="grid-column: 1 / -1;">
+            <div class="head">
+              <div>
+                <div class="name">HR &amp; Admin</div>
+                <div class="count">9 KARYAWAN · MANAGER: INDAH PERMATASARI</div>
+              </div>
+              <span class="pill pill-info">#4</span>
+            </div>
+            <div class="big-rate" style="color: var(--present);">88<span class="unit">%</span></div>
+            <div class="rate-trend up"><i class="ti ti-arrow-up-right" style="font-size: 12px;"></i> +0.3% dari April</div>
+            <div class="div-stats">
+              <div class="div-stat"><div class="k">Hadir</div><div class="v">158</div></div>
+              <div class="div-stat"><div class="k">Cuti</div><div class="v" style="color: var(--info);">15</div></div>
+              <div class="div-stat"><div class="k">Telat</div><div class="v" style="color: var(--late);">11</div></div>
+              <div class="div-stat"><div class="k">Alpha</div><div class="v" style="color: var(--alpha);">1</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MANAGER: REKAP TIM (whole team) ===== -->
+      <section class="screen" data-screen="mgr-rekap">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Rekap Tim</div>
+            <h1>Rekap Kehadiran Tim</h1>
+            <p class="subtitle">Departemen Operasional · 12 anggota tim · Periode Mei 2026</p>
+          </div>
+          <div class="page-actions">
+            <div class="recap-month-nav">
+              <button><i class="ti ti-chevron-left"></i></button>
+              <span class="current">MEI 2026</span>
+              <button><i class="ti ti-chevron-right"></i></button>
+            </div>
+            <button class="btn btn-secondary"><i class="ti ti-file-spreadsheet"></i> Export Excel</button>
+            <button class="btn btn-primary" onclick="showToast('PDF rekap tim berhasil diunduh: rekap-tim-operasional-mei-2026.pdf')"><i class="ti ti-file-download"></i> Unduh PDF</button>
+          </div>
+        </div>
+
+        <div class="team-summary">
+          <div class="item present">
+            <div class="k">Rata-rata kehadiran tim</div>
+            <div class="v">92<span class="unit">%</span></div>
+            <div class="sub">11 dari 12 anggota di atas 90%</div>
+          </div>
+          <div class="item info">
+            <div class="k">Total hari hadir</div>
+            <div class="v">228</div>
+            <div class="sub">dari 264 hari kerja</div>
+          </div>
+          <div class="item late">
+            <div class="k">Total keterlambatan</div>
+            <div class="v">28<span class="unit"> kali</span></div>
+            <div class="sub">Total 162 menit</div>
+          </div>
+          <div class="item">
+            <div class="k">Cuti dipakai tim</div>
+            <div class="v">26<span class="unit"> hari</span></div>
+            <div class="sub">7 izin · 3 sakit · 16 cuti</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">Distribusi kategori tim</div>
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center; padding: 12px 0;">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="55" fill="none" stroke="var(--surface-2)" stroke-width="16"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#2F6F4F" stroke-width="16" stroke-dasharray="284 346" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#2C4D7D" stroke-width="16" stroke-dasharray="32 346" stroke-dashoffset="-284" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="55" fill="none" stroke="#B8651B" stroke-width="16" stroke-dasharray="22 346" stroke-dashoffset="-316" transform="rotate(-90 70 70)"/>
+                <text x="70" y="68" text-anchor="middle" font-family="Crimson Pro" font-size="26" font-weight="500" fill="#1A1A1F">264</text>
+                <text x="70" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#9E9CA3" letter-spacing="1.2">HARI KERJA</text>
+              </svg>
+              <div class="donut-legend" style="flex: 1;">
+                <div class="legend-row"><span class="sw" style="background: #2F6F4F;"></span><span>Hadir</span><span class="pct">228 hari · 86%</span></div>
+                <div class="legend-row"><span class="sw" style="background: #2C4D7D;"></span><span>Cuti</span><span class="pct">26 hari · 10%</span></div>
+                <div class="legend-row"><span class="sw" style="background: #B8651B;"></span><span>Telat</span><span class="pct">28 kali · 11%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">Performa anggota tim</div>
+              <span class="card-link">Lihat semua →</span>
+            </div>
+            <div class="activity">
+              <div class="row">
+                <span style="font-family: var(--font-serif); font-size: 18px; color: var(--present); width: 24px;">1</span>
+                <div class="body"><div class="title">Andi Darmawan</div><div class="meta">100% · 0 keterlambatan</div></div>
+                <div class="right"><span class="pill pill-present">Terbaik</span></div>
+              </div>
+              <div class="row">
+                <span style="font-family: var(--font-serif); font-size: 18px; color: var(--ink-3); width: 24px;">2</span>
+                <div class="body"><div class="title">Nadia Larasati</div><div class="meta">100% · 0 keterlambatan</div></div>
+                <div class="right"><span class="pill pill-present">Sangat baik</span></div>
+              </div>
+              <div class="row">
+                <span style="font-family: var(--font-serif); font-size: 18px; color: var(--ink-3); width: 24px;">3</span>
+                <div class="body"><div class="title">Yoga Saputra</div><div class="meta">96% · 1 keterlambatan</div></div>
+                <div class="right"><span class="pill pill-present">Sangat baik</span></div>
+              </div>
+              <div class="row">
+                <span style="font-family: var(--font-serif); font-size: 18px; color: var(--ink-3); width: 24px;">11</span>
+                <div class="body"><div class="title">Dina Maharani</div><div class="meta">90% · 5 keterlambatan</div></div>
+                <div class="right"><span class="pill pill-late">Perlu perhatian</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <div class="card-h">
+            <div class="card-title">Rekap per anggota tim · Mei 2026</div>
+            <div style="display: flex; gap: 8px;">
+              <div class="search-input" style="width: 240px;">
+                <i class="ti ti-search"></i>
+                <input placeholder="Cari anggota tim...">
+              </div>
+            </div>
+          </div>
+          <div style="margin: 0 -24px -22px;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>NIK</th>
+                  <th>Hadir</th>
+                  <th>Telat</th>
+                  <th>Cuti</th>
+                  <th>Izin</th>
+                  <th>Sakit</th>
+                  <th>Alpha</th>
+                  <th>Tingkat</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">AD</div>Andi Darmawan</div></td><td class="num">2023007</td><td class="num">22</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">100%</td></tr>
+                <tr><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">NL</div>Nadia Larasati</div></td><td class="num">2024008</td><td class="num">22</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">100%</td></tr>
+                <tr><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">YS</div>Yoga Saputra</div></td><td class="num">2025001</td><td class="num">21</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">96%</td></tr>
+                <tr><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">BS</div>Bambang Suprapto</div></td><td class="num">2022004</td><td class="num">19</td><td class="num">2</td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">95%</td></tr>
+                <tr><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">RA</div>Rey Aditya Pratama</div></td><td class="num">2024001</td><td class="num">19</td><td class="num">3</td><td class="num">2</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">95%</td></tr>
+                <tr><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">AN</div>Andika Nugroho</div></td><td class="num">2023012</td><td class="num">17</td><td class="num">2</td><td class="num">5</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">93%</td></tr>
+                <tr><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">FH</div>Fitri Handayani</div></td><td class="num">2024005</td><td class="num">18</td><td class="num">4</td><td class="num">3</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">92%</td></tr>
+                <tr><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">DM</div>Dina Maharani</div></td><td class="num">2024003</td><td class="num">18</td><td class="num">5</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--late); font-weight: 600;">90%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== HR: LAPORAN & REKAP (all employees) ===== -->
+      <section class="screen" data-screen="hr-laporan">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Laporan &amp; Rekap</div>
+            <h1>Rekap Kehadiran Perusahaan</h1>
+            <p class="subtitle">147 karyawan · 5 divisi · Periode Mei 2026</p>
+          </div>
+          <div class="page-actions">
+            <div class="recap-month-nav">
+              <button><i class="ti ti-chevron-left"></i></button>
+              <span class="current">MEI 2026</span>
+              <button><i class="ti ti-chevron-right"></i></button>
+            </div>
+            <button class="btn btn-secondary"><i class="ti ti-file-spreadsheet"></i> Export Excel</button>
+            <button class="btn btn-primary" onclick="showToast('PDF laporan perusahaan berhasil diunduh: laporan-mei-2026.pdf')"><i class="ti ti-file-download"></i> Unduh PDF</button>
+          </div>
+        </div>
+
+        <div class="team-summary">
+          <div class="item present">
+            <div class="k">Rata-rata kehadiran</div>
+            <div class="v">89.8<span class="unit">%</span></div>
+            <div class="sub">132 dari 147 karyawan ≥ 90%</div>
+          </div>
+          <div class="item info">
+            <div class="k">Total hari hadir</div>
+            <div class="v">2.620</div>
+            <div class="sub">dari 3.234 hari kerja</div>
+          </div>
+          <div class="item late">
+            <div class="k">Total keterlambatan</div>
+            <div class="v">412<span class="unit">m</span></div>
+            <div class="sub">96 kejadian dari 5 divisi</div>
+          </div>
+          <div class="item">
+            <div class="k">Cuti dipakai</div>
+            <div class="v">215<span class="unit"> hari</span></div>
+            <div class="sub">8 sakit · 12 izin · 195 cuti</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-h">
+            <div class="card-title">Rekap per karyawan</div>
+            <div style="display: flex; gap: 8px;">
+              <div class="search-input" style="width: 260px;">
+                <i class="ti ti-search"></i>
+                <input placeholder="Cari nama atau NIK karyawan...">
+              </div>
+              <button class="filter-chip"><i class="ti ti-building"></i> Divisi <i class="ti ti-chevron-down" style="font-size: 14px;"></i></button>
+              <button class="filter-chip"><i class="ti ti-sort-descending"></i> Tingkat <i class="ti ti-chevron-down" style="font-size: 14px;"></i></button>
+            </div>
+          </div>
+          <div style="margin: 0 -24px -22px;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>NIK</th>
+                  <th>Nama</th>
+                  <th>Divisi</th>
+                  <th>Hadir</th>
+                  <th>Telat</th>
+                  <th>Cuti</th>
+                  <th>Izin</th>
+                  <th>Sakit</th>
+                  <th>Alpha</th>
+                  <th>Tingkat</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="num">2022004</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">BS</div>Bambang Suprapto</div></td><td>Operasional</td><td class="num">19</td><td class="num">2</td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">95%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2023007</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">AD</div>Andi Darmawan</div></td><td>Operasional</td><td class="num">22</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">100%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2023012</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">AN</div>Andika Nugroho</div></td><td>Operasional</td><td class="num">17</td><td class="num">2</td><td class="num">5</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">93%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2024001</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">RA</div>Rey Aditya Pratama</div></td><td>Operasional</td><td class="num">19</td><td class="num">3</td><td class="num">2</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">95%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2024003</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">DM</div>Dina Maharani</div></td><td>Operasional</td><td class="num">18</td><td class="num">5</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--late); font-weight: 600;">90%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2024005</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">FH</div>Fitri Handayani</div></td><td>Operasional</td><td class="num">18</td><td class="num">4</td><td class="num">3</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">92%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2024008</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">NL</div>Nadia Larasati</div></td><td>Operasional</td><td class="num">22</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">100%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2025001</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">YS</div>Yoga Saputra</div></td><td>Operasional</td><td class="num">21</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">96%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2020001</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">RP</div>Riani Pratama</div></td><td>Keuangan</td><td class="num">22</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">100%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2021003</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">LK</div>Linda Kusuma</div></td><td>Marketing</td><td class="num">18</td><td class="num">3</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--late); font-weight: 600;">90%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+                <tr><td class="num">2019008</td><td><div style="display: flex; align-items: center; gap: 10px;"><div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">BD</div>Budi Santoso</div></td><td>IT &amp; Engineering</td><td class="num">20</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num" style="color: var(--present); font-weight: 600;">95%</td><td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2);">
+          <span>Menampilkan 11 dari 147 karyawan</span>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button class="btn btn-secondary btn-sm" disabled style="opacity: 0.5;"><i class="ti ti-chevron-left"></i></button>
+            <span class="mono">1 / 14</span>
+            <button class="btn btn-secondary btn-sm"><i class="ti ti-chevron-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============ STATE ============
+const ROLE_DATA = {
+  employee: {
+    name: 'Rey Aditya', fullName: 'Rey Aditya Pratama', role: 'Staff · Operasional', avatar: 'RA', initialScreen: 'dashboard',
+    nik: '2024001', jabatan: 'Staff Operasional', dept: 'Operasional', joined: 'Jan 2024', tenure: '2 tahun 5 bulan'
+  },
+  manager: {
+    name: 'Sari Wulandari', fullName: 'Sari Wulandari, S.E.', role: 'Manager · Operasional', avatar: 'SW', initialScreen: 'mgr-dashboard',
+    nik: '2019004', jabatan: 'Manager Operasional', dept: 'Operasional', joined: 'Mar 2019', tenure: '7 tahun 3 bulan'
+  },
+  hr: {
+    name: 'Indah Permatasari', fullName: 'Indah Permatasari, S.Psi.', role: 'HR Manager', avatar: 'IP', initialScreen: 'hr-dashboard',
+    nik: '2018002', jabatan: 'HR Manager', dept: 'HR & Admin', joined: 'Aug 2018', tenure: '7 tahun 10 bulan'
+  }
+};
+let currentRole = 'employee';
+
+// ============ NAVIGATION ============
+function enterApp(role) {
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('roleSwitcher').value = role;
+  switchRole(role);
+}
+
+function switchRole(role) {
+  currentRole = role;
+  const data = ROLE_DATA[role];
+
+  document.getElementById('userName').textContent = data.name;
+  document.getElementById('userRole').textContent = data.role;
+  document.getElementById('userAvatar').textContent = data.avatar;
+
+  // Update profile screen
+  const pAvatar = document.getElementById('profileAvatar');
+  const pName = document.getElementById('profileName');
+  const pNik = document.getElementById('profileNik');
+  const pRoleLine = document.getElementById('profileRoleLine');
+  if (pAvatar) pAvatar.textContent = data.avatar;
+  if (pName) pName.textContent = data.fullName;
+  if (pNik) pNik.textContent = 'NIK · ' + data.nik;
+  if (pRoleLine) pRoleLine.textContent = `${data.jabatan} · Departemen ${data.dept} · Bergabung ${data.joined}`;
+
+  // Toggle sidebar sections
+  document.querySelectorAll('.sidebar-section[data-role]').forEach(s => {
+    s.classList.toggle('hidden', s.dataset.role !== role);
+  });
+
+  // Reset to role's initial screen
+  goTo(data.initialScreen);
+}
+
+function goTo(screen) {
+  // Update screens
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.toggle('active', s.dataset.screen === screen);
+  });
+  // Update active nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.screen === screen);
+  });
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Wire up nav clicks
+document.querySelectorAll('.nav-item[data-screen]').forEach(item => {
+  item.addEventListener('click', () => goTo(item.dataset.screen));
+});
+
+function logout() {
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+}
+
+// ============ LIVE CLOCK ============
+function tick() {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const ss = String(d.getSeconds()).padStart(2, '0');
+  const timeEl = document.getElementById('clockTime');
+  const secEl = document.getElementById('clockSec');
+  const dateEl = document.getElementById('clockDate');
+  if (timeEl) timeEl.textContent = `${hh}:${mm}`;
+  if (secEl) secEl.textContent = `:${ss}`;
+
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  if (dateEl) dateEl.textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+tick();
+setInterval(tick, 1000);
+
+// ============ TOAST ============
+function showToast(message) {
+  const container = document.getElementById('toast');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<i class="ti ti-check"></i> ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = 'opacity 0.3s, transform 0.3s';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(8px)';
+    setTimeout(() => toast.remove(), 300);
+  }, 2800);
+}
+</script>
+
+</body>
+</html>
