@@ -74,6 +74,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
+AUTH_USER_MODEL = 'accounts.User'
+
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/beranda/'
+LOGOUT_REDIRECT_URL = '/login/'
+
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
