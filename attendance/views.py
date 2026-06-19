@@ -98,6 +98,9 @@ def personal_rekap(request):
     total_days = records.count()
     attendance_rate = round((hadir_total / total_days) * 100) if total_days else 0
 
+    total_h, total_m_rem = divmod(int(total_minutes), 60)
+    overtime_h, overtime_m_rem = divmod(int(overtime_minutes), 60)
+
     context = {
         "employee": employee,
         "records": records,
@@ -107,10 +110,16 @@ def personal_rekap(request):
         "prev_month": f"{prev_month_date.year}-{prev_month_date.month:02d}",
         "next_month": f"{next_month_date.year}-{next_month_date.month:02d}",
         "total_minutes": int(total_minutes),
+        "total_h": total_h,
+        "total_m_rem": total_m_rem,
         "overtime_minutes": int(overtime_minutes),
+        "overtime_h": overtime_h,
+        "overtime_m_rem": overtime_m_rem,
         "late_minutes": int(late_minutes),
         "early_leave_count": early_leave_count,
         "attendance_rate": attendance_rate,
         "total_days": total_days,
+        "hadir_total": counts.get("hadir", 0) + counts.get("telat", 0),
+        "absent_total": counts.get("cuti", 0) + counts.get("izin", 0) + counts.get("sakit", 0) + counts.get("alpha", 0),
     }
     return render(request, "attendance/rekap.html", context)

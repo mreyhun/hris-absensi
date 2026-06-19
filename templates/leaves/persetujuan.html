@@ -1,0 +1,100 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Persetujuan Cuti · HRIS{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Antrian Persetujuan</div>
+    <h1>Persetujuan Cuti</h1>
+    <p class="subtitle">Tinjau dan setujui pengajuan dari anggota tim Anda</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="?status={{ active_status }}"><i class="ti ti-refresh"></i> Refresh</a>
+  </div>
+</div>
+
+<div class="tabs">
+  <a class="tab{% if active_status == 'pending' %} active{% endif %}" href="?status=pending" style="text-decoration: none;">
+    Menunggu <span class="count">{{ counts.pending }}</span>
+  </a>
+  <a class="tab{% if active_status == 'approved' %} active{% endif %}" href="?status=approved" style="text-decoration: none;">
+    Disetujui <span class="count">{{ counts.approved }}</span>
+  </a>
+  <a class="tab{% if active_status == 'rejected' %} active{% endif %}" href="?status=rejected" style="text-decoration: none;">
+    Ditolak <span class="count">{{ counts.rejected }}</span>
+  </a>
+</div>
+
+{% for req in requests %}
+<div class="request-card">
+  <div class="request-body">
+    <div class="avatar avatar-lg">{{ req.employee.avatar_initials }}</div>
+    <div class="request-info">
+      <div class="top">
+        <span class="name">{{ req.employee.nama_lengkap }}</span>
+        <span class="role">{{ req.employee.jabatan }}</span>
+        {% if req.leave_type.nama == "Sakit" %}
+        <span class="pill pill-alpha">{{ req.leave_type.nama }}</span>
+        {% elif req.leave_type.nama == "Izin" %}
+        <span class="pill pill-pending">{{ req.leave_type.nama }}</span>
+        {% else %}
+        <span class="pill pill-info">{{ req.leave_type.nama }}</span>
+        {% endif %}
+      </div>
+      <div class="detail">
+        <span class="mono">{{ req.tanggal_mulai|tanggal_lengkap_id }}{% if req.tanggal_selesai != req.tanggal_mulai %} – {{ req.tanggal_selesai|tanggal_lengkap_id }}{% endif %}</span>
+        · {{ req.jumlah_hari }} hari
+        · diajukan {{ req.created_at.date|tanggal_id }}{% if req.created_at %}, {{ req.created_at|date:"H:i" }}{% endif %}
+      </div>
+      {% if req.alasan %}
+      <div class="reason">"{{ req.alasan }}"</div>
+      {% endif %}
+      {% if active_status != 'pending' and req.approved_by %}
+      <div style="margin-top: 8px; font-size: 12px; color: var(--ink-3);">
+        {% if active_status == 'approved' %}Disetujui{% else %}Ditolak{% endif %}
+        oleh {{ req.approved_by.get_full_name }}
+        {% if req.approved_at %}· {{ req.approved_at.date|tanggal_lengkap_id }}{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% if active_status == 'pending' %}
+  <div class="request-actions">
+    <form method="post" action="{% url 'reject_leave_request' pk=req.pk %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Tolak pengajuan {{ req.employee.nama_lengkap }}?')">
+        <i class="ti ti-x"></i> Tolak
+      </button>
+    </form>
+    <form method="post" action="{% url 'approve_leave_request' pk=req.pk %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success btn-sm">
+        <i class="ti ti-check"></i> Setujui
+      </button>
+    </form>
+  </div>
+  {% else %}
+  <div class="request-actions">
+    {% if active_status == 'approved' %}
+    <span class="pill pill-info">Disetujui</span>
+    {% else %}
+    <span class="pill pill-alpha">Ditolak</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% empty %}
+<div class="card" style="text-align: center; padding: 48px 24px;">
+  <i class="ti ti-inbox" style="font-size: 32px; color: var(--ink-3); display: block; margin-bottom: 12px;"></i>
+  <div style="color: var(--ink-2);">
+    {% if active_status == 'pending' %}Tidak ada pengajuan yang menunggu persetujuan.
+    {% elif active_status == 'approved' %}Belum ada pengajuan yang disetujui.
+    {% else %}Belum ada pengajuan yang ditolak.{% endif %}
+  </div>
+</div>
+{% endfor %}
+
+{% endblock %}

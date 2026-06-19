@@ -1,0 +1,177 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Rekap Kehadiran · HRIS{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Rekap Bulanan</div>
+    <h1>Rekap Kehadiran</h1>
+    <p class="subtitle">{{ month|bulan_id }} {{ year }} · {{ employee.nama_lengkap }}</p>
+  </div>
+  <div class="page-actions">
+    <div class="recap-month-nav">
+      <a href="?month={{ prev_month }}" class="btn" style="width: 28px; height: 28px; border-radius: 4px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;">
+        <i class="ti ti-chevron-left"></i>
+      </a>
+      <span class="current">{{ month|bulan_id|upper }} {{ year }}</span>
+      <a href="?month={{ next_month }}" class="btn" style="width: 28px; height: 28px; border-radius: 4px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;">
+        <i class="ti ti-chevron-right"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="recap-doc">
+  <div class="recap-header">
+    <div>
+      <div class="recap-title">Rekap Kehadiran <em>{{ month|bulan_id }} {{ year }}</em></div>
+      <div class="recap-meta">
+        NIK <strong>{{ employee.nik }}</strong> ·
+        Departemen <strong>{{ employee.departemen.name }}</strong> ·
+        {{ employee.jabatan }}
+      </div>
+    </div>
+    <div style="text-align: right;">
+      <div class="recap-meta" style="margin-bottom: 6px;">Tingkat kehadiran</div>
+      <div style="font-family: var(--font-serif); font-size: 40px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: var(--present);">{{ attendance_rate }}<span style="font-size: 18px; color: var(--ink-3);">%</span></div>
+    </div>
+  </div>
+
+  <div class="recap-employee">
+    <div class="avatar avatar-lg" style="width: 44px; height: 44px; font-size: 14px;">{{ employee.avatar_initials }}</div>
+    <div class="info">
+      <div class="name">{{ employee.nama_lengkap }}</div>
+      <div class="role">{{ employee.jabatan }} · Departemen {{ employee.departemen.name }}</div>
+    </div>
+    <div class="rate">
+      <div class="k">Hadir bulan ini</div>
+      <div class="v">{{ hadir_total }}<span style="font-size: 16px; color: var(--ink-3);">/{{ total_days }}</span></div>
+    </div>
+  </div>
+
+  <div class="section-label">Ringkasan status</div>
+  <div class="recap-stats">
+    <div class="recap-stat present">
+      <div class="k">Hadir</div>
+      <div class="v">{{ counts.hadir }}</div>
+    </div>
+    <div class="recap-stat info">
+      <div class="k">Cuti</div>
+      <div class="v">{{ counts.cuti }}</div>
+    </div>
+    <div class="recap-stat info">
+      <div class="k">Izin</div>
+      <div class="v">{{ counts.izin }}</div>
+    </div>
+    <div class="recap-stat">
+      <div class="k">Sakit</div>
+      <div class="v">{{ counts.sakit }}</div>
+    </div>
+    <div class="recap-stat alpha">
+      <div class="k">Alpha</div>
+      <div class="v">{{ counts.alpha }}</div>
+    </div>
+    <div class="recap-stat late">
+      <div class="k">Telat</div>
+      <div class="v">{{ counts.telat }}</div>
+    </div>
+  </div>
+
+  {% if total_days > 0 %}
+  {% widthratio counts.hadir total_days 377 as hadir_arc %}
+  {% widthratio counts.telat total_days 377 as telat_arc %}
+  {% widthratio absent_total total_days 377 as absent_arc %}
+  <div class="recap-chart">
+    <svg width="160" height="160" viewBox="0 0 160 160" style="flex-shrink: 0;">
+      <circle cx="80" cy="80" r="60" fill="none" stroke="var(--rule)" stroke-width="18"/>
+      <circle cx="80" cy="80" r="60" fill="none" stroke="#2F6F4F" stroke-width="18"
+        stroke-dasharray="{{ hadir_arc }} 377" stroke-dashoffset="0"
+        transform="rotate(-90 80 80)"/>
+      <circle cx="80" cy="80" r="60" fill="none" stroke="#B8651B" stroke-width="18"
+        stroke-dasharray="{{ telat_arc }} 377" stroke-dashoffset="-{{ hadir_arc }}"
+        transform="rotate(-90 80 80)"/>
+      <circle cx="80" cy="80" r="60" fill="none" stroke="#2C4D7D" stroke-width="18"
+        stroke-dasharray="{{ absent_arc }} 377" stroke-dashoffset="-{{ hadir_arc|add:telat_arc }}"
+        transform="rotate(-90 80 80)"/>
+      <text x="80" y="77" text-anchor="middle" font-family="Crimson Pro" font-size="30" font-weight="500" fill="#1A1A1F">{{ attendance_rate }}</text>
+      <text x="80" y="92" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#9E9CA3" letter-spacing="1">KEHADIRAN%</text>
+    </svg>
+    <div class="donut-legend">
+      <div class="legend-row"><span class="sw" style="background: #2F6F4F;"></span><span>Hadir tepat waktu</span><span class="pct">{{ counts.hadir }}</span></div>
+      <div class="legend-row"><span class="sw" style="background: #B8651B;"></span><span>Telat</span><span class="pct">{{ counts.telat }}</span></div>
+      <div class="legend-row"><span class="sw" style="background: #2C4D7D;"></span><span>Cuti / Izin / Sakit</span><span class="pct">{{ absent_total }}</span></div>
+      <div class="legend-row" style="color: var(--ink-3);"><span class="sw" style="background: var(--rule);"></span><span>Alpha</span><span class="pct" style="color: var(--ink-3);">{{ counts.alpha }}</span></div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="section-label">Ringkasan jam kerja</div>
+  <div class="work-hours">
+    <div class="wh-cell">
+      <div class="k">Total jam kerja</div>
+      <div class="v">{{ total_h }}<span style="font-size: 14px; color: var(--ink-3);">j {{ total_m_rem }}m</span></div>
+    </div>
+    <div class="wh-cell">
+      <div class="k">Jam lembur</div>
+      <div class="v">{{ overtime_h }}<span style="font-size: 14px; color: var(--ink-3);">j {{ overtime_m_rem }}m</span></div>
+    </div>
+    <div class="wh-cell" style="border-left-color: var(--late);">
+      <div class="k">Total keterlambatan</div>
+      <div class="v" style="color: var(--late);">{{ late_minutes }}<span style="font-size: 14px; color: var(--ink-3);">m</span></div>
+    </div>
+    <div class="wh-cell">
+      <div class="k">Pulang lebih cepat</div>
+      <div class="v">{{ early_leave_count }}<span style="font-size: 14px; color: var(--ink-3);">x</span></div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; margin-bottom: 12px;">
+    <div class="section-label" style="margin-bottom: 0;">Detail presensi harian</div>
+  </div>
+
+  <div class="ledger-table">
+    <div class="head">
+      <span>Tanggal</span>
+      <span>Hari</span>
+      <span>Masuk</span>
+      <span>Pulang</span>
+      <span>Durasi</span>
+      <span>Status</span>
+      <span>Catatan</span>
+    </div>
+    {% for record in records %}
+    <div class="row">
+      <span class="date">{{ record.tanggal|tanggal_id }}</span>
+      <span class="day">{{ record.tanggal|hari_id }}</span>
+      <span class="num{% if not record.jam_masuk %} muted{% endif %}">{{ record.jam_masuk|jam }}</span>
+      <span class="num{% if not record.jam_pulang %} muted{% endif %}">{{ record.jam_pulang|jam }}</span>
+      <span class="num{% if not record.durasi_kerja %} muted{% endif %}">{{ record.durasi_kerja|default:"—" }}</span>
+      <span>
+        {% if record.status == "hadir" %}<span class="pill pill-present">Hadir</span>
+        {% elif record.status == "telat" %}<span class="pill pill-late">Telat</span>
+        {% elif record.status == "cuti" %}<span class="pill pill-info">Cuti</span>
+        {% elif record.status == "izin" %}<span class="pill pill-info">Izin</span>
+        {% elif record.status == "sakit" %}<span class="pill pill-alpha">Sakit</span>
+        {% elif record.status == "alpha" %}<span class="pill pill-alpha">Alpha</span>
+        {% endif %}
+      </span>
+      <span class="note">{{ record.catatan|default:"—" }}</span>
+    </div>
+    {% empty %}
+    <div class="row">
+      <span colspan="7" style="color: var(--ink-3);">Tidak ada data presensi untuk bulan ini.</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="recap-footer">
+    <span>HRIS · Sistem Absensi</span>
+    <span>{{ employee.nama_lengkap }} · NIK {{ employee.nik }}</span>
+    <span>{{ month|bulan_id }} {{ year }}</span>
+  </div>
+</div>
+
+{% endblock %}

@@ -58,7 +58,10 @@
       <div class="topbar-spacer"></div>
       <div class="topbar-actions">
         <button class="icon-btn" title="Notifikasi"><i class="ti ti-bell"></i><span class="dot"></span></button>
-        <a class="icon-btn" title="Keluar" href="{% url 'logout' %}"><i class="ti ti-logout"></i></a>
+        <form method="post" action="{% url 'logout' %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="icon-btn" title="Keluar"><i class="ti ti-logout"></i></button>
+        </form>
       </div>
     </header>
 

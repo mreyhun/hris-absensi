@@ -1,0 +1,149 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Akun · HRIS{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Pengaturan Akun</div>
+    <h1>Akun</h1>
+    <p class="subtitle">Informasi pribadi dan pengaturan akun Anda</p>
+  </div>
+</div>
+
+<div class="profile-header">
+  <div class="profile-avatar-lg">{{ employee.avatar_initials }}</div>
+  <div class="profile-id-card">
+    <div class="name-row">
+      <div class="name">{{ employee.nama_lengkap }}</div>
+      <div class="nik">NIK · {{ employee.nik }}</div>
+    </div>
+    <div class="role-line">
+      {{ employee.jabatan }} · Departemen {{ employee.departemen.name }}
+      · Bergabung {{ employee.tanggal_masuk|tanggal_lengkap_id }}
+    </div>
+    <div class="badges">
+      <span class="pill pill-present">Aktif</span>
+      <span class="pill pill-info">{{ employee.get_status_karyawan_display }}</span>
+      <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">{{ employee.masa_kerja }} masa kerja</span>
+    </div>
+  </div>
+</div>
+
+<div class="profile-section">
+  <div class="sec-h">
+    <div class="t">Informasi pribadi</div>
+    <span style="font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.12em;">Tampilan saja</span>
+  </div>
+  <div class="profile-form-grid">
+    <div class="profile-field">
+      <label>Nama lengkap</label>
+      <div class="value">{{ employee.nama_lengkap }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Nama panggilan</label>
+      <div class="value">{{ employee.user.first_name|default:employee.nama_lengkap.split.0 }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Email perusahaan</label>
+      <div class="value muted mono">{{ employee.user.email }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Nomor HP</label>
+      <div class="value mono">{{ employee.no_hp|default:"—" }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Tanggal lahir</label>
+      <div class="value mono">{{ employee.tanggal_lahir|tanggal_lengkap_id }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Jenis kelamin</label>
+      <div class="value">{{ employee.get_jenis_kelamin_display }}</div>
+    </div>
+    <div class="profile-field" style="grid-column: 1 / -1;">
+      <label>Alamat</label>
+      <div class="value">{{ employee.alamat|default:"—" }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="profile-section">
+  <div class="sec-h">
+    <div class="t">Informasi pekerjaan</div>
+    <span style="font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.12em;">Hanya dapat diubah oleh HR</span>
+  </div>
+  <div class="profile-form-grid">
+    <div class="profile-field">
+      <label>NIK Karyawan</label>
+      <div class="value mono">{{ employee.nik }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Status karyawan</label>
+      <div class="value">{{ employee.get_status_karyawan_display }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Jabatan</label>
+      <div class="value">{{ employee.jabatan }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Departemen</label>
+      <div class="value">{{ employee.departemen.name }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Atasan langsung</label>
+      <div class="value">
+        {% if employee.manager %}
+          {{ employee.manager.nama_lengkap }} · {{ employee.manager.jabatan }}
+        {% else %}—{% endif %}
+      </div>
+    </div>
+    <div class="profile-field">
+      <label>Tanggal masuk</label>
+      <div class="value mono">{{ employee.tanggal_masuk|tanggal_lengkap_id }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Masa kerja</label>
+      <div class="value mono">{{ employee.masa_kerja }}</div>
+    </div>
+    <div class="profile-field">
+      <label>Lokasi kerja</label>
+      <div class="value">{{ employee.lokasi_kerja|default:"—" }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="profile-section">
+  <div class="sec-h">
+    <div class="t">Pengaturan akun</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--rule);">
+      <div>
+        <div style="font-weight: 500; font-size: 14px;">Notifikasi email</div>
+        <div style="font-size: 12px; color: var(--ink-2); margin-top: 2px;">Terima pemberitahuan untuk approval cuti dan pengumuman</div>
+      </div>
+      <span class="pill pill-present">Aktif</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--rule);">
+      <div>
+        <div style="font-weight: 500; font-size: 14px;">Notifikasi browser</div>
+        <div style="font-size: 12px; color: var(--ink-2); margin-top: 2px;">Pemberitahuan langsung saat ada aktivitas baru</div>
+      </div>
+      <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">Nonaktif</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-weight: 500; font-size: 14px;">Sesi aktif</div>
+        <div style="font-size: 12px; color: var(--ink-2); margin-top: 2px;">Masuk via {{ employee.user.email }}</div>
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-sm">Keluar</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

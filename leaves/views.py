@@ -26,6 +26,7 @@ def ajukan_cuti(request):
             tanggal_mulai=parse_date(request.POST.get("tanggal_mulai")),
             tanggal_selesai=parse_date(request.POST.get("tanggal_selesai")),
             alasan=request.POST.get("alasan", ""),
+            hr_cc_sent_at=timezone.now(),
         )
         manager_name = employee.manager.nama_lengkap if employee.manager else "Manager"
         messages.success(request, f"Pengajuan dikirim ke {manager_name} · HR ditembuskan")

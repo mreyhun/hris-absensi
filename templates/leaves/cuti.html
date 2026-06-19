@@ -1,0 +1,206 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Ajukan Cuti · HRIS{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Form Pengajuan</div>
+    <h1>Ajukan Cuti</h1>
+    <p class="subtitle">Disetujui oleh manager · HR menerima tembusan otomatis</p>
+  </div>
+</div>
+
+<div class="cuti-grid">
+  <div class="card">
+    <div class="card-h">
+      <div class="card-title">Detail pengajuan</div>
+    </div>
+
+    <form method="post" action="{% url 'karyawan_cuti' %}">
+      {% csrf_token %}
+
+      <div class="form-row">
+        <div class="field" style="margin: 0;">
+          <label>Jenis cuti</label>
+          <select name="leave_type" required>
+            {% for lt in leave_types %}
+            <option value="{{ lt.pk }}">{{ lt.nama }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field" style="margin: 0;">
+          <label>Total hari</label>
+          <input type="text" value="-" readonly style="background: var(--surface-2);" id="jumlahHari">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field" style="margin: 0;">
+          <label>Tanggal mulai</label>
+          <input type="date" name="tanggal_mulai" required id="tglMulai">
+        </div>
+        <div class="field" style="margin: 0;">
+          <label>Tanggal selesai</label>
+          <input type="date" name="tanggal_selesai" required id="tglSelesai">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Alasan pengajuan</label>
+        <textarea name="alasan" rows="4" placeholder="Jelaskan alasan pengajuan cuti..." required></textarea>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 24px;">
+        <button type="submit" class="btn btn-primary">
+          <i class="ti ti-send"></i> Kirim pengajuan
+        </button>
+        <a href="{% url 'karyawan_dashboard' %}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+
+  <div>
+    <div class="cuti-balance">
+      <div class="section-label">Saldo cuti</div>
+      {% if leave_balance %}
+      <div class="v">{{ leave_balance.sisa }}<span class="small"> / {{ leave_balance.total_days }} hari</span></div>
+      <div class="desc">Sisa cuti tahunan untuk tahun ini</div>
+      <div class="ledger">
+        <div class="row"><span class="k">Total alokasi tahunan</span><span class="v-sm">{{ leave_balance.total_days }} hari</span></div>
+        <div class="row"><span class="k">Sudah terpakai</span><span class="v-sm">{{ leave_balance.used_days }} hari</span></div>
+        <div class="row" style="padding-top: 8px; border-top: 1px solid var(--rule);">
+          <span class="k" style="font-weight: 500; color: var(--ink);">Sisa saldo</span>
+          <span class="v-sm" style="font-weight: 600;">{{ leave_balance.sisa }} hari</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="v">12<span class="small"> / 12 hari</span></div>
+      <div class="desc">Saldo belum tersedia untuk tahun ini</div>
+      {% endif %}
+    </div>
+
+    <div class="card" style="margin-top: 16px;">
+      <div class="section-label">Alur persetujuan</div>
+      <div class="approval-flow">
+        <div class="flow-step done">
+          <div class="dot"></div>
+          <div class="step-body">
+            <div class="step-title">Anda</div>
+            <div class="step-sub">Mengirim pengajuan</div>
+          </div>
+        </div>
+        <div class="flow-step active">
+          <div class="dot"></div>
+          <div class="step-body">
+            <div class="step-title">
+              {% if employee.manager %}{{ employee.manager.nama_lengkap }}{% else %}Manager{% endif %}
+              <span class="tag">Manager</span>
+            </div>
+            <div class="step-sub">Menyetujui atau menolak</div>
+          </div>
+        </div>
+        <div class="flow-step cc">
+          <div class="dot"></div>
+          <div class="step-body">
+            <div class="step-title">HR / Admin <span class="tag">Tembusan</span></div>
+            <div class="step-sub">Menerima salinan laporan otomatis</div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 11px; color: var(--ink-3);">Berlaku untuk semua jenis cuti: tahunan, izin, sakit, dinas luar, dan cuti khusus.</p>
+    </div>
+
+    <div class="card" style="margin-top: 16px;">
+      <div class="section-label">Aturan cuti</div>
+      <ul style="list-style: none; padding: 0; font-size: 13px; color: var(--ink-2); line-height: 1.8;">
+        <li>· Cuti diajukan minimal H−3 hari kerja</li>
+        <li>· Sakit &gt;1 hari wajib surat dokter</li>
+        <li>· Cuti bersama mengurangi saldo tahunan</li>
+        <li>· Saldo hangus tiap 31 Desember</li>
+        <li>· HR otomatis ditembuskan setelah disetujui</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h">
+    <div class="card-title">Riwayat pengajuan</div>
+  </div>
+  <div style="margin: 0 -24px -22px;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Tanggal ajuan</th>
+          <th>Jenis</th>
+          <th>Periode</th>
+          <th>Hari</th>
+          <th>Status</th>
+          <th>Disetujui oleh</th>
+          <th>Tembusan HR</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in riwayat %}
+        <tr>
+          <td class="num">{{ req.created_at.date|tanggal_lengkap_id }}</td>
+          <td>{{ req.leave_type.nama }}</td>
+          <td class="num">
+            {{ req.tanggal_mulai|tanggal_id }}{% if req.tanggal_selesai != req.tanggal_mulai %} – {{ req.tanggal_selesai|tanggal_id }}{% endif %}
+          </td>
+          <td class="num">{{ req.jumlah_hari }}</td>
+          <td>
+            {% if req.status == "approved" %}<span class="pill pill-info">Disetujui</span>
+            {% elif req.status == "rejected" %}<span class="pill pill-alpha">Ditolak</span>
+            {% else %}<span class="pill pill-pending">Menunggu</span>{% endif %}
+          </td>
+          <td>{{ req.approved_by.get_full_name|default:"—" }}</td>
+          <td>
+            {% if req.hr_cc_sent_at %}
+            <i class="ti ti-check" style="color: var(--present); font-size: 16px;"></i>
+            <span style="color: var(--ink-3); font-size: 11px; font-family: var(--font-mono);">{{ req.hr_cc_sent_at|date:"d M H:i" }}</span>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--ink-3); padding: 24px;">Belum ada riwayat pengajuan.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function() {
+  var tglMulai = document.getElementById('tglMulai');
+  var tglSelesai = document.getElementById('tglSelesai');
+  var jumlahHari = document.getElementById('jumlahHari');
+
+  function hitungHari() {
+    var m = tglMulai.value, s = tglSelesai.value;
+    if (!m || !s) { jumlahHari.value = '-'; return; }
+    var start = new Date(m), end = new Date(s);
+    if (end < start) { jumlahHari.value = '-'; return; }
+    var count = 0, cur = new Date(start);
+    while (cur <= end) {
+      var day = cur.getDay();
+      if (day !== 0 && day !== 6) count++;
+      cur.setDate(cur.getDate() + 1);
+    }
+    jumlahHari.value = count + ' hari';
+  }
+
+  tglMulai.addEventListener('change', function() {
+    if (tglSelesai.value < tglMulai.value) tglSelesai.value = tglMulai.value;
+    hitungHari();
+  });
+  tglSelesai.addEventListener('change', hitungHari);
+})();
+</script>
+
+{% endblock %}
