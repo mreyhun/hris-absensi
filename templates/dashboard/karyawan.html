@@ -1,0 +1,230 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Beranda · HRIS{% endblock %}
+
+{% block page_content %}
+
+{% if announcement %}
+<div class="company-banner">
+  <div class="icon"><i class="ti ti-speakerphone"></i></div>
+  <div class="content">
+    <div class="title">{{ announcement.title }} <span class="tag">DARI HR</span></div>
+    <div class="msg">{{ announcement.content }}</div>
+  </div>
+  <div class="meta">Diperbarui<br><strong style="color: var(--ink);">{{ announcement.created_at.date|tanggal_lengkap_id }}</strong></div>
+</div>
+{% endif %}
+
+<h1 class="greet">{{ greeting }}, <em>{{ employee.nama_lengkap.split.0 }}.</em></h1>
+<p class="greet-sub">
+  {% if today_attendance and today_attendance.jam_masuk %}
+    Anda sudah check-in sejak {{ today_attendance.jam_masuk|jam }}. Jam kerja dimulai 08:00.
+  {% else %}
+    Hari ini belum check-in. Jam kerja dimulai 08:00.
+  {% endif %}
+</p>
+
+<div class="identity-strip">
+  <div class="id-avatar">{{ employee.avatar_initials }}</div>
+  <div class="id-info">
+    <div class="id-name">
+      {{ employee.nama_lengkap }}
+      <span class="id-nik">NIK {{ employee.nik }}</span>
+    </div>
+    <div class="id-role">{{ employee.jabatan }} · Departemen {{ employee.departemen.name }}</div>
+    <div class="id-badges">
+      <span class="pill pill-present">{{ employee.get_status_karyawan_display }}</span>
+      <span class="pill pill-info">{{ employee.masa_kerja }} masa kerja</span>
+      {% if employee.lokasi_kerja %}
+      <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">Lokasi {{ employee.lokasi_kerja }}</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="checkin-card">
+    <div class="label">Status hari ini</div>
+
+    {% if today_attendance and today_attendance.jam_masuk %}
+      {% if today_attendance.status == "telat" %}
+      <div class="checkin-status">Sudah check-in. <em>Telat.</em></div>
+      {% else %}
+      <div class="checkin-status">Sudah check-in. <em>Tepat waktu.</em></div>
+      {% endif %}
+    {% else %}
+    <div class="checkin-status">Belum check-in. <em>Segera check-in.</em></div>
+    {% endif %}
+
+    <div class="checkin-times">
+      <div class="item">
+        <div class="k">Jam masuk</div>
+        <div class="v{% if not today_attendance or not today_attendance.jam_masuk %} muted{% endif %}">
+          {% if today_attendance and today_attendance.jam_masuk %}{{ today_attendance.jam_masuk|jam }}{% else %}--:--{% endif %}
+        </div>
+      </div>
+      <div class="item">
+        <div class="k">Jam pulang</div>
+        <div class="v{% if not today_attendance or not today_attendance.jam_pulang %} muted{% endif %}">
+          {% if today_attendance and today_attendance.jam_pulang %}{{ today_attendance.jam_pulang|jam }}{% else %}--:--{% endif %}
+        </div>
+      </div>
+      <div class="item">
+        <div class="k">Durasi kerja</div>
+        <div class="v{% if not today_attendance or not today_attendance.durasi_kerja %} muted{% endif %}">
+          {{ today_attendance.durasi_kerja|default:"--:--" }}
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      {% if not today_attendance or not today_attendance.jam_masuk %}
+      <form method="post" action="{% url 'checkin' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-on-dark">
+          <i class="ti ti-login"></i> Check-in sekarang
+        </button>
+      </form>
+      <button class="btn btn-ghost-dark" disabled>
+        <i class="ti ti-map-pin"></i> Lihat lokasi
+      </button>
+      {% elif not today_attendance.jam_pulang %}
+      <form method="post" action="{% url 'checkout' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-on-dark">
+          <i class="ti ti-logout"></i> Check-out sekarang
+        </button>
+      </form>
+      <button class="btn btn-ghost-dark" disabled>
+        <i class="ti ti-map-pin"></i> Lihat lokasi
+      </button>
+      {% else %}
+      <span class="pill pill-present" style="font-size: 12px; padding: 6px 14px; position: relative;">
+        Hari ini selesai · checkout {{ today_attendance.jam_pulang|jam }}
+      </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="side-cards">
+    <div class="stat-card">
+      <div class="head">
+        <div class="k">Sisa cuti tahunan</div>
+        <i class="ti ti-calendar" style="color: var(--ink-3);"></i>
+      </div>
+      {% if leave_balance %}
+      <div class="v">{{ leave_balance.sisa }}<span class="unit">/ {{ leave_balance.total_days }} hari</span></div>
+      <div class="sub">{{ leave_balance.used_days }} hari sudah terpakai</div>
+      <div class="progress">
+        <div style="width: {% widthratio leave_balance.sisa leave_balance.total_days 100 %}%;"></div>
+      </div>
+      {% else %}
+      <div class="v">12<span class="unit">/ 12 hari</span></div>
+      <div class="sub">Saldo belum tersedia</div>
+      <div class="progress"><div style="width: 100%;"></div></div>
+      {% endif %}
+    </div>
+
+    <div class="stat-card">
+      <div class="head">
+        <div class="k">Kehadiran bulan ini</div>
+        <i class="ti ti-trending-up" style="color: var(--present);"></i>
+      </div>
+      <div class="v" style="color: var(--present);">{{ kehadiran_pct }}<span class="unit">%</span></div>
+      <div class="sub">{{ hadir_count }} hadir dari {{ total_hari }} hari kerja</div>
+    </div>
+  </div>
+</div>
+
+<div class="quick-actions" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 24px;">
+  <a class="qa-btn" href="{% url 'karyawan_cuti' %}" style="text-decoration: none;">
+    <i class="ti ti-calendar-plus"></i>
+    <div class="text">Ajukan cuti<small>Cuti tahunan, izin, sakit</small></div>
+  </a>
+  <a class="qa-btn" href="{% url 'karyawan_rekap' %}" style="text-decoration: none;">
+    <i class="ti ti-report-analytics"></i>
+    <div class="text">Rekap bulanan<small>Lihat presensi bulan ini</small></div>
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-h">
+    <div class="card-title">Aktivitas terakhir</div>
+    <a class="card-link" href="{% url 'karyawan_rekap' %}">Lihat semua →</a>
+  </div>
+  <div class="activity">
+    {% for activity in activities %}
+      {% if activity.kind == "attendance" %}{% with a=activity.obj %}
+      <div class="row">
+        {% if a.status == "hadir" %}
+        <div class="icon icon-present"><i class="ti ti-login"></i></div>
+        <div class="body">
+          <div class="title">Check-in pagi</div>
+          <div class="meta">{{ a.tanggal|tanggal_lengkap_id }}{% if a.jam_masuk %} · {{ a.jam_masuk|jam }} WIB{% endif %}</div>
+        </div>
+        <div class="right"><span class="pill pill-present">Tepat waktu</span></div>
+        {% elif a.status == "telat" %}
+        <div class="icon icon-late"><i class="ti ti-clock-exclamation"></i></div>
+        <div class="body">
+          <div class="title">Check-in terlambat</div>
+          <div class="meta">{{ a.tanggal|tanggal_lengkap_id }}{% if a.jam_masuk %} · {{ a.jam_masuk|jam }} WIB{% endif %}</div>
+        </div>
+        <div class="right"><span class="pill pill-late">Telat</span></div>
+        {% elif a.status == "cuti" %}
+        <div class="icon icon-info"><i class="ti ti-calendar-off"></i></div>
+        <div class="body">
+          <div class="title">Hari cuti</div>
+          <div class="meta">{{ a.tanggal|tanggal_lengkap_id }}</div>
+        </div>
+        <div class="right"><span class="pill pill-info">Cuti</span></div>
+        {% elif a.status == "izin" %}
+        <div class="icon icon-info"><i class="ti ti-calendar-off"></i></div>
+        <div class="body">
+          <div class="title">Izin tidak masuk</div>
+          <div class="meta">{{ a.tanggal|tanggal_lengkap_id }}</div>
+        </div>
+        <div class="right"><span class="pill pill-info">Izin</span></div>
+        {% elif a.status == "sakit" %}
+        <div class="icon icon-neutral"><i class="ti ti-heart-off"></i></div>
+        <div class="body">
+          <div class="title">Sakit</div>
+          <div class="meta">{{ a.tanggal|tanggal_lengkap_id }}</div>
+        </div>
+        <div class="right"><span class="pill pill-alpha">Sakit</span></div>
+        {% else %}
+        <div class="icon icon-neutral"><i class="ti ti-x"></i></div>
+        <div class="body">
+          <div class="title">Tidak hadir</div>
+          <div class="meta">{{ a.tanggal|tanggal_lengkap_id }}</div>
+        </div>
+        <div class="right"><span class="pill pill-alpha">Alpha</span></div>
+        {% endif %}
+      </div>
+      {% endwith %}{% elif activity.kind == "leave" %}{% with lr=activity.obj %}
+      <div class="row">
+        <div class="icon icon-info"><i class="ti ti-file-check"></i></div>
+        <div class="body">
+          <div class="title">
+            {% if lr.status == "approved" %}Pengajuan cuti disetujui
+            {% elif lr.status == "rejected" %}Pengajuan cuti ditolak
+            {% else %}Pengajuan cuti dikirim{% endif %}
+          </div>
+          <div class="meta">{{ lr.leave_type.nama }} · {{ lr.tanggal_mulai|tanggal_lengkap_id }}{% if lr.tanggal_selesai != lr.tanggal_mulai %} – {{ lr.tanggal_selesai|tanggal_lengkap_id }}{% endif %} · {{ lr.jumlah_hari }} hari</div>
+        </div>
+        <div class="right">
+          {% if lr.status == "approved" %}<span class="pill pill-info">Disetujui</span>
+          {% elif lr.status == "rejected" %}<span class="pill pill-alpha">Ditolak</span>
+          {% else %}<span class="pill pill-pending">Menunggu</span>{% endif %}
+        </div>
+      </div>
+      {% endwith %}{% endif %}
+    {% empty %}
+    <div class="row">
+      <div class="body"><div class="title" style="color: var(--ink-3);">Belum ada aktivitas tercatat.</div></div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

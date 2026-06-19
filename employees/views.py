@@ -132,6 +132,8 @@ def hr_dashboard(request):
         "announcement": Announcement.objects.filter(is_active=True).first(),
         "total_karyawan": total_karyawan,
         "hadir_today": hadir_today,
+        "hadir_on_time": hadir_today - telat_today,
+        "belum_checkin": total_karyawan - hadir_today - cuti_izin_today,
         "hadir_pct": hadir_pct,
         "cuti_izin_today": cuti_izin_today,
         "telat_today": telat_today,

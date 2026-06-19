@@ -1,0 +1,170 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Beranda HR · HRIS{% endblock %}
+
+{% block page_content %}
+
+{% if announcement %}
+<div class="company-banner">
+  <div class="icon"><i class="ti ti-speakerphone"></i></div>
+  <div class="content">
+    <div class="title">{{ announcement.title }} <span class="tag">AKTIF</span></div>
+    <div class="msg">{{ announcement.content }}</div>
+  </div>
+  <div class="meta">Diperbarui<br><strong style="color: var(--ink);">{{ announcement.created_at.date|tanggal_lengkap_id }}</strong></div>
+</div>
+{% endif %}
+
+<h1 class="greet">{{ greeting }}, <em>HR.</em></h1>
+<p class="greet-sub">Ringkasan kehadiran perusahaan untuk hari ini.</p>
+
+<div class="identity-strip">
+  <div class="id-avatar">{{ employee.avatar_initials }}</div>
+  <div class="id-info">
+    <div class="id-name">
+      {{ employee.nama_lengkap }}
+      <span class="id-nik">NIK {{ employee.nik }}</span>
+    </div>
+    <div class="id-role">{{ employee.jabatan }} · Departemen {{ employee.departemen.name }}</div>
+    <div class="id-badges">
+      <span class="pill pill-present">{{ employee.get_status_karyawan_display }}</span>
+      <span class="pill pill-info">{{ employee.masa_kerja }} masa kerja</span>
+      <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">{{ total_karyawan }} karyawan aktif</span>
+    </div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="k">Total karyawan</div>
+    <div class="v">{{ total_karyawan }}</div>
+    <div class="delta">{{ dept_stats|length }} departemen</div>
+  </div>
+  <div class="kpi">
+    <div class="k">Hadir hari ini</div>
+    <div class="v" style="color: var(--present);">{{ hadir_today }}<span class="unit">/{{ total_karyawan }}</span></div>
+    <div class="delta up">{{ hadir_pct }}% kehadiran</div>
+  </div>
+  <div class="kpi">
+    <div class="k">Sedang cuti / izin</div>
+    <div class="v">{{ cuti_izin_today }}</div>
+    <div class="delta">karyawan tidak hadir</div>
+  </div>
+  <div class="kpi">
+    <div class="k">Telat hari ini</div>
+    <div class="v{% if telat_today > 0 %}" style="color: var(--late);{% endif %}">{{ telat_today }}</div>
+    <div class="delta{% if telat_today > 0 %} down{% endif %}">
+      {% if telat_today > 0 %}perlu diperhatikan{% else %}tidak ada keterlambatan{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-h">
+      <div class="card-title">Kehadiran per departemen</div>
+      <span class="card-link">Detail →</span>
+    </div>
+    <div class="dept-bars">
+      {% for dept in dept_stats %}
+      <div class="dept-bar">
+        <span>{{ dept.name }}</span>
+        <div class="bar"><div style="width: {{ dept.pct }}%;"></div></div>
+        <span class="pct">{{ dept.pct }}%</span>
+      </div>
+      {% empty %}
+      <p style="color: var(--ink-3); font-size: 13px;">Belum ada data departemen.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="card-title">Distribusi status hari ini</div>
+    </div>
+    {% if total_karyawan > 0 %}
+    {% widthratio hadir_on_time total_karyawan 346 as hadir_arc %}
+    {% widthratio telat_today total_karyawan 346 as telat_arc %}
+    {% widthratio cuti_izin_today total_karyawan 346 as cuti_arc %}
+    <div style="display: flex; gap: 24px; align-items: center; padding: 16px 0;">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="55" fill="none" stroke="var(--rule)" stroke-width="16"/>
+        <circle cx="70" cy="70" r="55" fill="none" stroke="#2F6F4F" stroke-width="16"
+          stroke-dasharray="{{ hadir_arc }} 346" stroke-dashoffset="0"
+          transform="rotate(-90 70 70)"/>
+        <circle cx="70" cy="70" r="55" fill="none" stroke="#B8651B" stroke-width="16"
+          stroke-dasharray="{{ telat_arc }} 346" stroke-dashoffset="-{{ hadir_arc }}"
+          transform="rotate(-90 70 70)"/>
+        <circle cx="70" cy="70" r="55" fill="none" stroke="#2C4D7D" stroke-width="16"
+          stroke-dasharray="{{ cuti_arc }} 346" stroke-dashoffset="-{{ hadir_arc|add:telat_arc }}"
+          transform="rotate(-90 70 70)"/>
+        <text x="70" y="68" text-anchor="middle" font-family="Crimson Pro" font-size="28" font-weight="500" fill="#1A1A1F">{{ total_karyawan }}</text>
+        <text x="70" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#9E9CA3" letter-spacing="1.2">KARYAWAN</text>
+      </svg>
+      <div class="donut-legend" style="flex: 1;">
+        <div class="legend-row">
+          <span class="sw" style="background: #2F6F4F;"></span>
+          <span>Hadir</span>
+          <span class="pct">{{ hadir_on_time }}</span>
+        </div>
+        <div class="legend-row">
+          <span class="sw" style="background: #B8651B;"></span>
+          <span>Telat</span>
+          <span class="pct">{{ telat_today }}</span>
+        </div>
+        <div class="legend-row">
+          <span class="sw" style="background: #2C4D7D;"></span>
+          <span>Cuti / izin</span>
+          <span class="pct">{{ cuti_izin_today }}</span>
+        </div>
+        <div class="legend-row" style="color: var(--ink-3);">
+          <span class="sw" style="background: var(--rule);"></span>
+          <span>Belum check-in</span>
+          <span class="pct" style="color: var(--ink-3);">{{ belum_checkin }}</span>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <p style="color: var(--ink-3); font-size: 13px; padding: 24px 0;">Belum ada data kehadiran hari ini.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <div class="card-h">
+    <div class="card-title">Aksi yang perlu perhatian</div>
+  </div>
+  <div class="activity">
+    {% if pending_total > 0 %}
+    <div class="row">
+      <div class="icon icon-late"><i class="ti ti-alert-triangle"></i></div>
+      <div class="body">
+        <div class="title">{{ pending_total }} pengajuan cuti menunggu approval</div>
+        <div class="meta">Tinjau dan setujui pengajuan dari seluruh tim</div>
+      </div>
+      <a class="btn btn-sm btn-secondary" href="{% url 'manager_persetujuan' %}">Tinjau →</a>
+    </div>
+    {% endif %}
+    {% if new_employees > 0 %}
+    <div class="row">
+      <div class="icon icon-neutral"><i class="ti ti-user-plus"></i></div>
+      <div class="body">
+        <div class="title">{{ new_employees }} karyawan baru bulan ini</div>
+        <div class="meta">Pastikan data master sudah lengkap</div>
+      </div>
+      <a class="btn btn-sm btn-secondary" href="{% url 'hr_karyawan_list' %}">Kelola →</a>
+    </div>
+    {% endif %}
+    <div class="row">
+      <div class="icon icon-info"><i class="ti ti-clock"></i></div>
+      <div class="body">
+        <div class="title">Data karyawan aktif</div>
+        <div class="meta">{{ total_karyawan }} karyawan terdaftar di sistem</div>
+      </div>
+      <a class="btn btn-sm btn-secondary" href="{% url 'hr_karyawan_list' %}">Lihat →</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

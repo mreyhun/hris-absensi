@@ -1,0 +1,153 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Beranda Manager · HRIS{% endblock %}
+
+{% block page_content %}
+
+{% if announcement %}
+<div class="company-banner">
+  <div class="icon"><i class="ti ti-speakerphone"></i></div>
+  <div class="content">
+    <div class="title">{{ announcement.title }} <span class="tag">DARI HR</span></div>
+    <div class="msg">{{ announcement.content }}</div>
+  </div>
+  <div class="meta">Diperbarui<br><strong style="color: var(--ink);">{{ announcement.created_at.date|tanggal_lengkap_id }}</strong></div>
+</div>
+{% endif %}
+
+<h1 class="greet">{{ greeting }}, <em>{{ employee.nama_lengkap.split.0 }}.</em></h1>
+<p class="greet-sub">
+  {% if pending_count > 0 %}
+    Ada {{ pending_count }} pengajuan cuti yang menunggu persetujuan Anda hari ini.
+  {% else %}
+    Tidak ada pengajuan cuti yang menunggu. Semua sudah ditangani.
+  {% endif %}
+</p>
+
+<div class="identity-strip">
+  <div class="id-avatar">{{ employee.avatar_initials }}</div>
+  <div class="id-info">
+    <div class="id-name">
+      {{ employee.nama_lengkap }}
+      <span class="id-nik">NIK {{ employee.nik }}</span>
+    </div>
+    <div class="id-role">{{ employee.jabatan }} · Departemen {{ employee.departemen.name }}</div>
+    <div class="id-badges">
+      <span class="pill pill-present">{{ employee.get_status_karyawan_display }}</span>
+      <span class="pill pill-info">{{ employee.masa_kerja }} masa kerja</span>
+      <span class="pill" style="background: var(--surface-2); color: var(--ink-2);">{{ team_count }} anggota tim</span>
+    </div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="k">Anggota tim</div>
+    <div class="v">{{ team_count }}</div>
+    <div class="delta">Departemen {{ employee.departemen.name }}</div>
+  </div>
+  <div class="kpi">
+    <div class="k">Hadir hari ini</div>
+    <div class="v">{{ hadir_today }}<span class="unit">/{{ team_count }}</span></div>
+    <div class="delta{% if hadir_today >= team_count %} up{% endif %}">
+      {% if team_count > 0 %}{% widthratio hadir_today team_count 100 %}% kehadiran{% else %}0% kehadiran{% endif %}
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="k">Sedang cuti</div>
+    <div class="v">{{ cuti_today }}</div>
+    <div class="delta">anggota tim cuti hari ini</div>
+  </div>
+  <div class="kpi">
+    <div class="k">Menunggu approval</div>
+    <div class="v{% if pending_count > 0 %}" style="color: var(--alpha);{% endif %}">{{ pending_count }}</div>
+    <div class="delta{% if pending_count > 0 %} down{% endif %}">
+      {% if pending_count > 0 %}perlu ditindaklanjuti{% else %}tidak ada yang menunggu{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-h">
+      <div class="card-title">Status tim hari ini</div>
+      <span class="card-link">Lihat semua →</span>
+    </div>
+    <div class="activity">
+      {% for item in team_status %}
+      {% with emp=item.employee att=item.attendance %}
+      <div class="row">
+        <div class="avatar">{{ emp.avatar_initials }}</div>
+        <div class="body">
+          <div class="title">{{ emp.nama_lengkap }}</div>
+          <div class="meta">
+            {% if att %}
+              {% if att.status == "hadir" %}Check-in · {{ att.jam_masuk|jam }}
+              {% elif att.status == "telat" %}Check-in terlambat · {{ att.jam_masuk|jam }}
+              {% elif att.status == "cuti" %}Cuti{% if att.catatan %} · {{ att.catatan }}{% endif %}
+              {% elif att.status == "izin" %}Izin{% if att.catatan %} · {{ att.catatan }}{% endif %}
+              {% elif att.status == "sakit" %}Sakit{% if att.catatan %} · {{ att.catatan }}{% endif %}
+              {% else %}Tidak hadir{% endif %}
+            {% else %}Belum check-in{% endif %}
+          </div>
+        </div>
+        <div class="right">
+          {% if att %}
+            {% if att.status == "hadir" %}<span class="pill pill-present">Hadir</span>
+            {% elif att.status == "telat" %}<span class="pill pill-late">Telat</span>
+            {% elif att.status == "cuti" %}<span class="pill pill-info">Cuti</span>
+            {% elif att.status == "izin" %}<span class="pill pill-info">Izin</span>
+            {% elif att.status == "sakit" %}<span class="pill pill-alpha">Sakit</span>
+            {% else %}<span class="pill pill-alpha">Alpha</span>{% endif %}
+          {% else %}
+          <span class="pill pill-pending">Menunggu</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endwith %}
+      {% empty %}
+      <div class="row">
+        <div class="body"><div class="title" style="color: var(--ink-3);">Belum ada anggota tim.</div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">Persetujuan menunggu</div>
+        <a class="card-link" href="{% url 'manager_persetujuan' %}">Buka semua →</a>
+      </div>
+      <div class="activity">
+        {% for req in pending_requests %}
+        <div class="row" style="padding: 10px 0;">
+          <div class="avatar">{{ req.employee.avatar_initials }}</div>
+          <div class="body">
+            <div class="title">{{ req.employee.nama_lengkap.split.0 }} · {{ req.leave_type.nama }}</div>
+            <div class="meta">
+              {{ req.tanggal_mulai|tanggal_id }}{% if req.tanggal_selesai != req.tanggal_mulai %} – {{ req.tanggal_selesai|tanggal_id }}{% endif %}
+              · {{ req.jumlah_hari }} hari
+            </div>
+          </div>
+          <div class="right">
+            <form method="post" action="{% url 'approve_leave_request' pk=req.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-success">
+                <i class="ti ti-check"></i> Setujui
+              </button>
+            </form>
+          </div>
+        </div>
+        {% empty %}
+        <div class="row">
+          <div class="body"><div class="title" style="color: var(--ink-3);">Tidak ada pengajuan yang menunggu.</div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
