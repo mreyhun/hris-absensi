@@ -198,16 +198,18 @@ class Command(BaseCommand):
 
     def create_attendance(self, employees):
         today = timezone.localdate()
+        # Always seed today's record for Rey regardless of day-of-week, so the
+        # check-in card demo state is correct even when seed runs on a weekend.
+        Attendance.objects.get_or_create(
+            employee=employees["rey"], tanggal=today,
+            defaults={"jam_masuk": time(8, 2), "jam_pulang": None, "status": Attendance.STATUS_HADIR},
+        )
         for key, employee in employees.items():
             num_days = random.randint(30, 45)
             days = working_days_backward(today, num_days)
             for day in days:
                 if key == "rey" and day == today:
-                    Attendance.objects.get_or_create(
-                        employee=employee, tanggal=day,
-                        defaults={"jam_masuk": time(8, 2), "jam_pulang": None, "status": Attendance.STATUS_HADIR},
-                    )
-                    continue
+                    continue  # already created above
 
                 roll = random.random()
                 if roll < 0.85:
@@ -273,11 +275,11 @@ class Command(BaseCommand):
             )
 
         pending = [
-            dict(employee=rey, leave_type="Cuti tahunan", mulai=date(2026, 6, 20), selesai=date(2026, 6, 21),
+            dict(employee=rey, leave_type="Cuti tahunan", mulai=date(2026, 7, 7), selesai=date(2026, 7, 8),
                  alasan="Acara pernikahan saudara di Yogyakarta. Sudah berkoordinasi dengan tim untuk hand-over pekerjaan."),
             dict(employee=dina, leave_type="Izin", mulai=date(2026, 6, 17), selesai=date(2026, 6, 17),
                  alasan="Mengantar orang tua kontrol rutin ke RS Hasan Sadikin."),
-            dict(employee=yoga, leave_type="Sakit", mulai=date(2026, 6, 13), selesai=date(2026, 6, 13),
+            dict(employee=yoga, leave_type="Sakit", mulai=date(2026, 6, 16), selesai=date(2026, 6, 16),
                  alasan="Demam tinggi, diagnosis Tifus oleh dokter. Surat keterangan terlampir."),
             dict(employee=fitri, leave_type="Cuti tahunan", mulai=date(2026, 6, 25), selesai=date(2026, 6, 28),
                  alasan="Liburan keluarga ke Bali. Pengajuan jauh hari untuk memudahkan koordinasi tim."),

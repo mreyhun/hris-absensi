@@ -14,16 +14,14 @@
       <a class="nav-item{% if request.resolver_match.url_name == 'karyawan_dashboard' %} active{% endif %}" href="{% url 'karyawan_dashboard' %}"><i class="ti ti-layout-dashboard"></i> Beranda</a>
       <a class="nav-item{% if request.resolver_match.url_name == 'karyawan_cuti' %} active{% endif %}" href="{% url 'karyawan_cuti' %}"><i class="ti ti-calendar-plus"></i> Ajukan Cuti</a>
       <a class="nav-item{% if request.resolver_match.url_name == 'karyawan_rekap' %} active{% endif %}" href="{% url 'karyawan_rekap' %}"><i class="ti ti-report-analytics"></i> Rekap Bulanan</a>
-      <a class="nav-item" href="/akun/"><i class="ti ti-user-circle"></i> Akun</a>
+      <a class="nav-item{% if request.resolver_match.url_name == 'akun' %} active{% endif %}" href="{% url 'akun' %}"><i class="ti ti-user-circle"></i> Akun</a>
     </div>
     {% elif user.role == "manager" %}
     <div class="sidebar-section">
       <div class="label">Manager</div>
       <a class="nav-item{% if request.resolver_match.url_name == 'manager_dashboard' %} active{% endif %}" href="{% url 'manager_dashboard' %}"><i class="ti ti-layout-dashboard"></i> Beranda</a>
       <a class="nav-item{% if request.resolver_match.url_name == 'manager_persetujuan' %} active{% endif %}" href="{% url 'manager_persetujuan' %}"><i class="ti ti-file-check"></i> Persetujuan Cuti {% if pending_badge %}<span class="badge">{{ pending_badge }}</span>{% endif %}</a>
-      <a class="nav-item" href="/manager/tim/"><i class="ti ti-users"></i> Tim Saya</a>
-      <a class="nav-item" href="/manager/rekap/"><i class="ti ti-report-analytics"></i> Rekap Tim</a>
-      <a class="nav-item" href="/akun/"><i class="ti ti-user-circle"></i> Akun</a>
+      <a class="nav-item{% if request.resolver_match.url_name == 'akun' %} active{% endif %}" href="{% url 'akun' %}"><i class="ti ti-user-circle"></i> Akun</a>
     </div>
     {% elif user.role == "hr" %}
     <div class="sidebar-section">
@@ -31,8 +29,7 @@
       <a class="nav-item{% if request.resolver_match.url_name == 'hr_dashboard' %} active{% endif %}" href="{% url 'hr_dashboard' %}"><i class="ti ti-layout-dashboard"></i> Beranda</a>
       <a class="nav-item{% if request.resolver_match.url_name == 'hr_karyawan_list' %} active{% endif %}" href="{% url 'hr_karyawan_list' %}"><i class="ti ti-id-badge-2"></i> Data Karyawan</a>
       <a class="nav-item{% if request.resolver_match.url_name == 'manager_persetujuan' %} active{% endif %}" href="{% url 'manager_persetujuan' %}"><i class="ti ti-file-check"></i> Persetujuan Cuti {% if pending_badge %}<span class="badge">{{ pending_badge }}</span>{% endif %}</a>
-      <a class="nav-item" href="/hr/laporan/"><i class="ti ti-report-analytics"></i> Laporan &amp; Rekap</a>
-      <a class="nav-item" href="/akun/"><i class="ti ti-user-circle"></i> Akun</a>
+      <a class="nav-item{% if request.resolver_match.url_name == 'akun' %} active{% endif %}" href="{% url 'akun' %}"><i class="ti ti-user-circle"></i> Akun</a>
     </div>
     {% endif %}
 

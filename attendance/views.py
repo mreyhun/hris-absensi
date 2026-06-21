@@ -120,6 +120,6 @@ def personal_rekap(request):
         "attendance_rate": attendance_rate,
         "total_days": total_days,
         "hadir_total": counts.get("hadir", 0) + counts.get("telat", 0),
-        "absent_total": counts.get("cuti", 0) + counts.get("izin", 0) + counts.get("sakit", 0) + counts.get("alpha", 0),
+        "absent_total": counts.get("cuti", 0) + counts.get("izin", 0) + counts.get("sakit", 0),
     }
     return render(request, "attendance/rekap.html", context)
