@@ -1,0 +1,162 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Rekap Tim · HRIS{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Rekap Tim</div>
+    <h1>Rekap Kehadiran Tim</h1>
+    <p class="subtitle">Departemen {{ dept_name }} · {{ team_count }} anggota tim · Periode {{ month|bulan_id }} {{ year }}</p>
+  </div>
+  <div class="page-actions">
+    <div class="recap-month-nav">
+      <a href="?month={{ prev_month }}" class="btn" style="width: 28px; height: 28px; border-radius: 4px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;">
+        <i class="ti ti-chevron-left"></i>
+      </a>
+      <span class="current">{{ month|bulan_id|upper }} {{ year }}</span>
+      <a href="?month={{ next_month }}" class="btn" style="width: 28px; height: 28px; border-radius: 4px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;">
+        <i class="ti ti-chevron-right"></i>
+      </a>
+    </div>
+    <button class="btn btn-secondary"><i class="ti ti-file-spreadsheet"></i> Export Excel</button>
+    <button class="btn btn-primary"><i class="ti ti-file-download"></i> Unduh PDF</button>
+  </div>
+</div>
+
+<div class="team-summary">
+  <div class="item present">
+    <div class="k">Rata-rata kehadiran tim</div>
+    <div class="v">{{ avg_kehadiran }}<span class="unit">%</span></div>
+    <div class="sub">{{ above_90 }} dari {{ team_count }} anggota di atas 90%</div>
+  </div>
+  <div class="item info">
+    <div class="k">Total hari hadir</div>
+    <div class="v">{{ total_hadir }}</div>
+    <div class="sub">dari {{ total_records }} hari kerja</div>
+  </div>
+  <div class="item late">
+    <div class="k">Total keterlambatan</div>
+    <div class="v">{{ total_telat }}<span class="unit"> kali</span></div>
+    <div class="sub">{{ total_telat }} kejadian bulan ini</div>
+  </div>
+  <div class="item">
+    <div class="k">Cuti dipakai tim</div>
+    <div class="v">{{ total_cuti|add:total_izin|add:total_sakit }}<span class="unit"> hari</span></div>
+    <div class="sub">{{ total_izin }} izin · {{ total_sakit }} sakit · {{ total_cuti }} cuti</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-h">
+      <div class="card-title">Distribusi kategori tim</div>
+    </div>
+    <div style="display: flex; gap: 20px; align-items: center; padding: 12px 0;">
+      {% if total_records %}
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="55" fill="none" stroke="var(--surface-2)" stroke-width="16"/>
+        <circle cx="70" cy="70" r="55" fill="none" stroke="#2F6F4F" stroke-width="16"
+          stroke-dasharray="{{ hadir_arc }} 346" stroke-dashoffset="0"
+          transform="rotate(-90 70 70)"/>
+        <circle cx="70" cy="70" r="55" fill="none" stroke="#2C4D7D" stroke-width="16"
+          stroke-dasharray="{{ absent_arc }} 346" stroke-dashoffset="-{{ absent_offset }}"
+          transform="rotate(-90 70 70)"/>
+        <circle cx="70" cy="70" r="55" fill="none" stroke="#B8651B" stroke-width="16"
+          stroke-dasharray="{{ telat_arc }} 346" stroke-dashoffset="-{{ telat_offset }}"
+          transform="rotate(-90 70 70)"/>
+        <text x="70" y="68" text-anchor="middle" font-family="Crimson Pro" font-size="26" font-weight="500" fill="#1A1A1F">{{ total_records }}</text>
+        <text x="70" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#9E9CA3" letter-spacing="1.2">HARI KERJA</text>
+      </svg>
+      {% endif %}
+      <div class="donut-legend" style="flex: 1;">
+        <div class="legend-row"><span class="sw" style="background: #2F6F4F;"></span><span>Hadir</span><span class="pct">{{ total_hadir }} hari</span></div>
+        <div class="legend-row"><span class="sw" style="background: #2C4D7D;"></span><span>Cuti / Izin / Sakit</span><span class="pct">{{ total_cuti|add:total_izin|add:total_sakit }} hari</span></div>
+        <div class="legend-row"><span class="sw" style="background: #B8651B;"></span><span>Telat</span><span class="pct">{{ total_telat }} kali</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="card-title">Performa anggota tim</div>
+      <a href="{% url 'manager_tim' %}" class="card-link">Lihat semua →</a>
+    </div>
+    <div class="activity">
+      {% for item in top_performers %}
+      <div class="row">
+        <span style="font-family: var(--font-serif); font-size: 18px; color: {% if forloop.first %}var(--present){% else %}var(--ink-3){% endif %}; width: 24px;">{{ item.rank }}</span>
+        <div class="body">
+          <div class="title">{{ item.employee.nama_lengkap }}</div>
+          <div class="meta">{{ item.kehadiran_pct }}% · {{ item.telat }} keterlambatan</div>
+        </div>
+        <div class="right"><span class="pill {{ item.badge_pill }}">{{ item.badge }}</span></div>
+      </div>
+      {% empty %}
+      <div class="row"><div class="body"><div class="meta">Belum ada data bulan ini.</div></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <div class="card-h">
+    <div class="card-title">Rekap per anggota tim · {{ month|bulan_id }} {{ year }}</div>
+    <div style="display: flex; gap: 8px;">
+      <form method="get" action="" style="display: flex; gap: 8px;">
+        <input type="hidden" name="month" value="{{ year }}-{{ month|stringformat:'02d' }}">
+        <div class="search-input" style="width: 240px;">
+          <i class="ti ti-search"></i>
+          <input name="member_q" value="{{ member_q }}" placeholder="Cari anggota tim...">
+        </div>
+      </form>
+    </div>
+  </div>
+  <div style="margin: 0 -24px -22px;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>NIK</th>
+          <th>Hadir</th>
+          <th>Telat</th>
+          <th>Cuti</th>
+          <th>Izin</th>
+          <th>Sakit</th>
+          <th>Alpha</th>
+          <th>Tingkat</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in member_data %}
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">{{ item.employee.avatar_initials }}</div>
+              {{ item.employee.nama_lengkap }}
+            </div>
+          </td>
+          <td class="num">{{ item.employee.nik }}</td>
+          <td class="num">{{ item.hadir }}</td>
+          <td class="num">{{ item.telat }}</td>
+          <td class="num">{{ item.cuti }}</td>
+          <td class="num">{{ item.izin }}</td>
+          <td class="num">{{ item.sakit }}</td>
+          <td class="num">{{ item.alpha }}</td>
+          <td class="num" style="color: {% if item.kehadiran_pct >= 90 %}var(--present){% elif item.kehadiran_pct >= 75 %}var(--late){% else %}var(--alpha){% endif %}; font-weight: 600;">{{ item.kehadiran_pct }}%</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" style="text-align: center; color: var(--ink-3); padding: 32px;">
+            Tidak ada data{% if member_q %} untuk "{{ member_q }}"{% endif %}.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

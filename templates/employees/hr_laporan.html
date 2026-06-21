@@ -1,0 +1,150 @@
+{% extends "_app_shell.html" %}
+{% load id_format %}
+
+{% block title %}Laporan &amp; Rekap · HRIS{% endblock %}
+
+{% block page_content %}
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Laporan &amp; Rekap</div>
+    <h1>Rekap Kehadiran Perusahaan</h1>
+    <p class="subtitle">{{ total_karyawan }} karyawan · {{ dept_count }} divisi · Periode {{ month|bulan_id }} {{ year }}</p>
+  </div>
+  <div class="page-actions">
+    <div class="recap-month-nav">
+      <a href="?month={{ prev_month }}" class="btn" style="width: 28px; height: 28px; border-radius: 4px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;">
+        <i class="ti ti-chevron-left"></i>
+      </a>
+      <span class="current">{{ month|bulan_id|upper }} {{ year }}</span>
+      <a href="?month={{ next_month }}" class="btn" style="width: 28px; height: 28px; border-radius: 4px; color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center;">
+        <i class="ti ti-chevron-right"></i>
+      </a>
+    </div>
+    <button class="btn btn-secondary"><i class="ti ti-file-spreadsheet"></i> Export Excel</button>
+    <button class="btn btn-primary"><i class="ti ti-file-download"></i> Unduh PDF</button>
+  </div>
+</div>
+
+<div class="team-summary">
+  <div class="item present">
+    <div class="k">Rata-rata kehadiran</div>
+    <div class="v">{{ avg_kehadiran }}<span class="unit">%</span></div>
+    <div class="sub">{{ above_90_count }} dari {{ total_karyawan }} karyawan ≥ 90%</div>
+  </div>
+  <div class="item info">
+    <div class="k">Total hari hadir</div>
+    <div class="v">{{ total_hadir }}</div>
+    <div class="sub">dari {{ total_records }} hari kerja</div>
+  </div>
+  <div class="item late">
+    <div class="k">Total keterlambatan</div>
+    <div class="v">{{ total_telat }}<span class="unit"> kali</span></div>
+    <div class="sub">{{ total_telat }} kejadian bulan ini</div>
+  </div>
+  <div class="item">
+    <div class="k">Cuti dipakai</div>
+    <div class="v">{{ total_cuti|add:total_izin|add:total_sakit }}<span class="unit"> hari</span></div>
+    <div class="sub">{{ total_sakit }} sakit · {{ total_izin }} izin · {{ total_cuti }} cuti</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 16px;">
+  <div class="card-h">
+    <div class="card-title">Rekap per karyawan</div>
+    <div style="display: flex; gap: 8px;">
+      <form method="get" action="" style="display: flex; gap: 8px;">
+        <input type="hidden" name="month" value="{{ year }}-{{ month|stringformat:'02d' }}">
+        {% if divisi %}<input type="hidden" name="divisi" value="{{ divisi }}">{% endif %}
+        <div class="search-input" style="width: 260px;">
+          <i class="ti ti-search"></i>
+          <input name="q" value="{{ query }}" placeholder="Cari nama atau NIK karyawan...">
+        </div>
+      </form>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        {% for dept in departments %}
+        <a href="?month={{ year }}-{{ month|stringformat:'02d' }}&divisi={{ dept.name }}{% if query %}&q={{ query }}{% endif %}"
+           class="filter-chip{% if divisi == dept.name %} active{% endif %}"
+           style="{% if divisi == dept.name %}background: var(--ink); color: var(--paper); border-color: var(--ink);{% endif %}">
+          {{ dept.name }}
+        </a>
+        {% endfor %}
+        {% if divisi %}
+        <a href="?month={{ year }}-{{ month|stringformat:'02d' }}{% if query %}&q={{ query }}{% endif %}" class="filter-chip">
+          <i class="ti ti-x" style="font-size: 12px;"></i> Reset
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div style="margin: 0 -24px -22px;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>NIK</th>
+          <th>Nama</th>
+          <th>Divisi</th>
+          <th>Hadir</th>
+          <th>Telat</th>
+          <th>Cuti</th>
+          <th>Izin</th>
+          <th>Sakit</th>
+          <th>Alpha</th>
+          <th>Tingkat</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in page_obj %}
+        <tr>
+          <td class="num">{{ item.employee.nik }}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="avatar" style="width: 28px; height: 28px; font-size: 11px;">{{ item.employee.avatar_initials }}</div>
+              {{ item.employee.nama_lengkap }}
+            </div>
+          </td>
+          <td>{{ item.employee.departemen.name }}</td>
+          <td class="num">{{ item.hadir }}</td>
+          <td class="num">{{ item.telat }}</td>
+          <td class="num">{{ item.cuti }}</td>
+          <td class="num">{{ item.izin }}</td>
+          <td class="num">{{ item.sakit }}</td>
+          <td class="num">{{ item.alpha }}</td>
+          <td class="num" style="color: {% if item.kehadiran_pct >= 90 %}var(--present){% elif item.kehadiran_pct >= 75 %}var(--late){% else %}var(--alpha){% endif %}; font-weight: 600;">{{ item.kehadiran_pct }}%</td>
+          <td style="text-align: right;"><i class="ti ti-eye" style="color: var(--ink-3); cursor: pointer;"></i></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="11" style="text-align: center; color: var(--ink-3); padding: 32px;">
+            Tidak ada data karyawan ditemukan{% if query %} untuk "{{ query }}"{% endif %}.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2);">
+  <span>Menampilkan {{ page_obj.start_index }}–{{ page_obj.end_index }} dari {{ paginator.count }} karyawan</span>
+  {% if paginator.num_pages > 1 %}
+  <div style="display: flex; gap: 6px; align-items: center;">
+    {% if page_obj.has_previous %}
+    <a href="?month={{ year }}-{{ month|stringformat:'02d' }}{% if query %}&q={{ query }}{% endif %}{% if divisi %}&divisi={{ divisi }}{% endif %}&page={{ page_obj.previous_page_number }}"
+       class="btn btn-secondary btn-sm"><i class="ti ti-chevron-left"></i></a>
+    {% else %}
+    <button class="btn btn-secondary btn-sm" disabled style="opacity: 0.5;"><i class="ti ti-chevron-left"></i></button>
+    {% endif %}
+    <span class="mono">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?month={{ year }}-{{ month|stringformat:'02d' }}{% if query %}&q={{ query }}{% endif %}{% if divisi %}&divisi={{ divisi }}{% endif %}&page={{ page_obj.next_page_number }}"
+       class="btn btn-secondary btn-sm"><i class="ti ti-chevron-right"></i></a>
+    {% else %}
+    <button class="btn btn-secondary btn-sm" disabled style="opacity: 0.5;"><i class="ti ti-chevron-right"></i></button>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

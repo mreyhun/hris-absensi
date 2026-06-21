@@ -1,3 +1,7 @@
+from datetime import date, timedelta
+
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -150,7 +154,6 @@ def hr_karyawan_list(request):
     query = request.GET.get("q", "").strip()
     employees = Employee.objects.filter(is_active=True).select_related("departemen").order_by("nama_lengkap")
     if query:
-        from django.db.models import Q
         employees = employees.filter(
             Q(nama_lengkap__icontains=query) | Q(nik__icontains=query) | Q(departemen__name__icontains=query)
         )
@@ -160,3 +163,256 @@ def hr_karyawan_list(request):
         "total_count": Employee.objects.filter(is_active=True).count(),
     }
     return render(request, "employees/hr_karyawan.html", context)
+
+
+def _parse_month(param, today):
+    if param:
+        try:
+            year, month = (int(p) for p in param.split("-"))
+            return year, month
+        except (ValueError, TypeError):
+            pass
+    return today.year, today.month
+
+
+def _month_nav(year, month):
+    first = date(year, month, 1)
+    prev = first - timedelta(days=1)
+    nxt = (first + timedelta(days=32)).replace(day=1)
+    return f"{prev.year}-{prev.month:02d}", f"{nxt.year}-{nxt.month:02d}"
+
+
+def _attendance_counts(employee, year, month):
+    records = Attendance.objects.filter(employee=employee, tanggal__year=year, tanggal__month=month)
+    counts = {s: 0 for s, _ in Attendance.STATUS_CHOICES}
+    for r in records:
+        counts[r.status] = counts.get(r.status, 0) + 1
+    total = records.count()
+    hadir_count = counts.get("hadir", 0) + counts.get("telat", 0)
+    rate = round((hadir_count / total) * 100) if total else 0
+    return counts, total, hadir_count, rate
+
+
+def _today_pill(attendance):
+    if not attendance:
+        return "Belum check-in", "pill-pending"
+    s = attendance.status
+    if s == "hadir":
+        return "Hadir", "pill-present"
+    if s == "telat":
+        late_mins = 0
+        if attendance.jam_masuk:
+            masuk = attendance.jam_masuk.hour * 60 + attendance.jam_masuk.minute
+            late_mins = masuk - (8 * 60 + 15)
+        label = f"Telat {late_mins}m" if late_mins > 0 else "Telat"
+        return label, "pill-late"
+    if s in ("cuti", "izin"):
+        return s.capitalize(), "pill-info"
+    return s.capitalize(), "pill-alpha"
+
+
+@manager_required
+def manager_tim(request):
+    manager_employee = request.user.employee
+    today = timezone.localdate()
+    query = request.GET.get("q", "").strip()
+
+    team_qs = Employee.objects.filter(manager=manager_employee, is_active=True).select_related("departemen", "user")
+    if query:
+        team_qs = team_qs.filter(
+            Q(nama_lengkap__icontains=query) | Q(nik__icontains=query) | Q(jabatan__icontains=query)
+        )
+
+    today_map = {
+        a.employee_id: a
+        for a in Attendance.objects.filter(employee__manager=manager_employee, tanggal=today)
+    }
+
+    team_data = []
+    for emp in team_qs:
+        _, total, hadir_count, rate = _attendance_counts(emp, today.year, today.month)
+        label, pill = _today_pill(today_map.get(emp.id))
+        team_data.append({
+            "employee": emp,
+            "kehadiran_pct": rate,
+            "today_label": label,
+            "today_pill": pill,
+        })
+
+    dept_name = manager_employee.departemen.name if manager_employee.departemen else "Tim"
+    total_team = Employee.objects.filter(manager=manager_employee, is_active=True).count()
+
+    context = {
+        "team_data": team_data,
+        "query": query,
+        "dept_name": dept_name,
+        "total_team": total_team,
+        "today": today,
+    }
+    return render(request, "employees/manager_tim.html", context)
+
+
+@manager_required
+def manager_rekap_tim(request):
+    manager_employee = request.user.employee
+    today = timezone.localdate()
+    year, month = _parse_month(request.GET.get("month"), today)
+    prev_month, next_month = _month_nav(year, month)
+    member_q = request.GET.get("member_q", "").strip()
+
+    team_qs = Employee.objects.filter(manager=manager_employee, is_active=True).select_related("departemen", "user")
+
+    all_member_data = []
+    total_hadir = total_telat = total_cuti = total_izin = total_sakit = total_alpha = total_records = 0
+
+    for emp in team_qs:
+        counts, total, hadir_count, rate = _attendance_counts(emp, year, month)
+        total_hadir += hadir_count
+        total_telat += counts.get("telat", 0)
+        total_cuti += counts.get("cuti", 0)
+        total_izin += counts.get("izin", 0)
+        total_sakit += counts.get("sakit", 0)
+        total_alpha += counts.get("alpha", 0)
+        total_records += total
+        all_member_data.append({
+            "employee": emp,
+            "hadir": counts.get("hadir", 0),
+            "telat": counts.get("telat", 0),
+            "cuti": counts.get("cuti", 0),
+            "izin": counts.get("izin", 0),
+            "sakit": counts.get("sakit", 0),
+            "alpha": counts.get("alpha", 0),
+            "total": total,
+            "kehadiran_pct": rate,
+        })
+
+    team_count = len(all_member_data)
+    avg_kehadiran = round((total_hadir / total_records) * 100) if total_records else 0
+    above_90 = sum(1 for m in all_member_data if m["kehadiran_pct"] >= 90)
+
+    ranked = sorted(all_member_data, key=lambda m: (-m["kehadiran_pct"], m["telat"]))
+    top_performers = []
+    for i, m in enumerate(ranked[:3]):
+        badge = "Terbaik" if i == 0 else "Sangat baik"
+        top_performers.append({**m, "rank": i + 1, "badge": badge, "badge_pill": "pill-present"})
+    if len(ranked) > 3:
+        worst = ranked[-1]
+        top_performers.append({**worst, "rank": len(ranked), "badge": "Perlu perhatian", "badge_pill": "pill-late"})
+
+    if member_q:
+        filtered_members = [
+            m for m in all_member_data
+            if member_q.lower() in m["employee"].nama_lengkap.lower() or member_q in m["employee"].nik
+        ]
+    else:
+        filtered_members = all_member_data
+
+    circ = 346
+    hadir_arc = round((total_hadir / total_records) * circ) if total_records else 0
+    absent_arc = round(((total_cuti + total_izin + total_sakit) / total_records) * circ) if total_records else 0
+    telat_arc = round((total_telat / total_records) * circ) if total_records else 0
+
+    dept_name = manager_employee.departemen.name if manager_employee.departemen else "Tim"
+
+    context = {
+        "dept_name": dept_name,
+        "team_count": team_count,
+        "year": year,
+        "month": month,
+        "prev_month": prev_month,
+        "next_month": next_month,
+        "avg_kehadiran": avg_kehadiran,
+        "above_90": above_90,
+        "total_hadir": total_hadir,
+        "total_records": total_records,
+        "total_telat": total_telat,
+        "total_cuti": total_cuti,
+        "total_izin": total_izin,
+        "total_sakit": total_sakit,
+        "total_alpha": total_alpha,
+        "top_performers": top_performers,
+        "member_data": filtered_members,
+        "member_q": member_q,
+        "hadir_arc": hadir_arc,
+        "absent_arc": absent_arc,
+        "telat_arc": telat_arc,
+        "hadir_offset": 0,
+        "absent_offset": hadir_arc,
+        "telat_offset": hadir_arc + absent_arc,
+    }
+    return render(request, "employees/manager_rekap_tim.html", context)
+
+
+@hr_required
+def hr_laporan(request):
+    today = timezone.localdate()
+    year, month = _parse_month(request.GET.get("month"), today)
+    prev_month, next_month = _month_nav(year, month)
+    query = request.GET.get("q", "").strip()
+    divisi = request.GET.get("divisi", "").strip()
+
+    employees_qs = Employee.objects.filter(is_active=True).select_related("departemen", "user")
+    if query:
+        employees_qs = employees_qs.filter(
+            Q(nama_lengkap__icontains=query) | Q(nik__icontains=query)
+        )
+    if divisi:
+        employees_qs = employees_qs.filter(departemen__name__icontains=divisi)
+
+    all_employee_data = []
+    total_hadir = total_telat = total_cuti = total_izin = total_sakit = total_alpha = total_records = 0
+
+    for emp in employees_qs.order_by("nama_lengkap"):
+        counts, total, hadir_count, rate = _attendance_counts(emp, year, month)
+        total_hadir += hadir_count
+        total_telat += counts.get("telat", 0)
+        total_cuti += counts.get("cuti", 0)
+        total_izin += counts.get("izin", 0)
+        total_sakit += counts.get("sakit", 0)
+        total_alpha += counts.get("alpha", 0)
+        total_records += total
+        all_employee_data.append({
+            "employee": emp,
+            "hadir": counts.get("hadir", 0),
+            "telat": counts.get("telat", 0),
+            "cuti": counts.get("cuti", 0),
+            "izin": counts.get("izin", 0),
+            "sakit": counts.get("sakit", 0),
+            "alpha": counts.get("alpha", 0),
+            "total": total,
+            "kehadiran_pct": rate,
+        })
+
+    total_karyawan = Employee.objects.filter(is_active=True).count()
+    dept_count = Department.objects.count()
+    avg_kehadiran = round((total_hadir / total_records) * 100) if total_records else 0
+    above_90_count = sum(1 for m in all_employee_data if m["kehadiran_pct"] >= 90)
+    departments = Department.objects.order_by("name")
+
+    paginator = Paginator(all_employee_data, 20)
+    page_number = request.GET.get("page", 1)
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "year": year,
+        "month": month,
+        "prev_month": prev_month,
+        "next_month": next_month,
+        "query": query,
+        "divisi": divisi,
+        "total_karyawan": total_karyawan,
+        "dept_count": dept_count,
+        "avg_kehadiran": avg_kehadiran,
+        "above_90_count": above_90_count,
+        "total_hadir": total_hadir,
+        "total_records": total_records,
+        "total_telat": total_telat,
+        "total_cuti": total_cuti,
+        "total_izin": total_izin,
+        "total_sakit": total_sakit,
+        "total_alpha": total_alpha,
+        "departments": departments,
+        "page_obj": page_obj,
+        "paginator": paginator,
+    }
+    return render(request, "employees/hr_laporan.html", context)
