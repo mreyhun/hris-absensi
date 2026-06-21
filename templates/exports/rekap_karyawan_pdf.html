@@ -1,0 +1,112 @@
+{% load id_format %}<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rekap Kehadiran - {{ employee.nama_lengkap }}</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #1a1a1f; margin: 0; padding: 20px; }
+  h1 { font-size: 18px; margin: 0 0 4px 0; }
+  .eyebrow { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #6b6978; margin-bottom: 4px; }
+  .header { margin-bottom: 16px; border-bottom: 2px solid #1a1a1f; padding-bottom: 10px; }
+  .meta-row { margin-bottom: 8px; }
+  .meta-row .k { font-size: 9px; text-transform: uppercase; color: #9e9ca3; letter-spacing: 0.5px; }
+  .meta-row .v { font-size: 13px; font-weight: bold; }
+  .rate-big { font-size: 24px; font-weight: bold; color: #2f6f4f; }
+  .stats-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .stats-table td { border: 1px solid #e8e6f0; padding: 7px 10px; text-align: center; }
+  .stats-table .k { font-size: 9px; color: #6b6978; }
+  .stats-table .v { font-size: 15px; font-weight: bold; }
+  .stats-table .present .v { color: #2f6f4f; }
+  .stats-table .late .v { color: #b8651b; }
+  .stats-table .info .v { color: #2c4d7d; }
+  table.detail { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  table.detail th { background: #1a1a1f; color: #fff; padding: 5px 6px; text-align: left; font-size: 9px; text-transform: uppercase; }
+  table.detail td { padding: 5px 6px; border-bottom: 1px solid #e8e6f0; font-size: 10px; }
+  table.detail tr:nth-child(even) td { background: #f7f6fb; }
+  .pill { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 9px; font-weight: 600; }
+  .pill-present { background: #d4edda; color: #155724; }
+  .pill-late { background: #fff3cd; color: #856404; }
+  .pill-info { background: #d1ecf1; color: #0c5460; }
+  .pill-alpha { background: #f8d7da; color: #721c24; }
+  .footer { margin-top: 20px; border-top: 1px solid #e8e6f0; padding-top: 8px; font-size: 9px; color: #9e9ca3; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">HRIS · Sistem Absensi</div>
+  <h1>Rekap Kehadiran</h1>
+  <p style="color:#6b6978;margin:0;">{{ bulan }} {{ year }} · {{ employee.nama_lengkap }}</p>
+</div>
+
+<table style="width:100%;margin-bottom:14px;">
+  <tr>
+    <td style="width:25%;vertical-align:top;">
+      <div class="meta-row"><div class="k">Nama</div><div class="v">{{ employee.nama_lengkap }}</div></div>
+    </td>
+    <td style="width:25%;vertical-align:top;">
+      <div class="meta-row"><div class="k">NIK</div><div class="v">{{ employee.nik }}</div></div>
+    </td>
+    <td style="width:25%;vertical-align:top;">
+      <div class="meta-row"><div class="k">Jabatan</div><div class="v">{{ employee.jabatan }}</div></div>
+    </td>
+    <td style="width:25%;vertical-align:top;">
+      <div class="meta-row"><div class="k">Tingkat Kehadiran</div><div class="v"><span class="rate-big">{{ attendance_rate }}</span>%</div></div>
+    </td>
+  </tr>
+</table>
+
+<table class="stats-table">
+  <tr>
+    <td class="present"><div class="k">Hadir</div><div class="v">{{ counts.hadir }}</div></td>
+    <td class="late"><div class="k">Telat</div><div class="v">{{ counts.telat }}</div></td>
+    <td class="info"><div class="k">Cuti</div><div class="v">{{ counts.cuti }}</div></td>
+    <td class="info"><div class="k">Izin</div><div class="v">{{ counts.izin }}</div></td>
+    <td><div class="k">Sakit</div><div class="v">{{ counts.sakit }}</div></td>
+    <td><div class="k">Alpha</div><div class="v">{{ counts.alpha }}</div></td>
+  </tr>
+</table>
+
+<table class="detail">
+  <thead>
+    <tr>
+      <th>Tanggal</th>
+      <th>Hari</th>
+      <th>Masuk</th>
+      <th>Pulang</th>
+      <th>Durasi</th>
+      <th>Status</th>
+      <th>Catatan</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in records %}
+    <tr>
+      <td>{{ r.tanggal|date:"d/m/Y" }}</td>
+      <td>{{ r.tanggal|hari_id }}</td>
+      <td>{{ r.jam_masuk|jam }}</td>
+      <td>{{ r.jam_pulang|jam }}</td>
+      <td>{% if r.durasi_kerja %}{{ r.durasi_kerja }}{% else %}–{% endif %}</td>
+      <td>
+        {% if r.status == "hadir" %}<span class="pill pill-present">Hadir</span>
+        {% elif r.status == "telat" %}<span class="pill pill-late">Telat</span>
+        {% elif r.status == "cuti" %}<span class="pill pill-info">Cuti</span>
+        {% elif r.status == "izin" %}<span class="pill pill-info">Izin</span>
+        {% elif r.status == "sakit" %}<span class="pill pill-alpha">Sakit</span>
+        {% elif r.status == "alpha" %}<span class="pill pill-alpha">Alpha</span>
+        {% endif %}
+      </td>
+      <td>{{ r.catatan|default:"–" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center;color:#9e9ca3;padding:16px;">Tidak ada data presensi.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="footer">
+  HRIS · Sistem Absensi &nbsp;·&nbsp; {{ employee.nama_lengkap }} · NIK {{ employee.nik }} &nbsp;·&nbsp; {{ bulan }} {{ year }}
+</div>
+
+</body>
+</html>

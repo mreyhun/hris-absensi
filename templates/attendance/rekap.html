@@ -21,6 +21,8 @@
         <i class="ti ti-chevron-right"></i>
       </a>
     </div>
+    <a href="{% url 'rekap_export' %}?format=excel&month={{ year }}-{{ month|stringformat:'02d' }}" class="btn btn-secondary"><i class="ti ti-file-spreadsheet"></i> Export Excel</a>
+    <a href="{% url 'rekap_export' %}?format=pdf&month={{ year }}-{{ month|stringformat:'02d' }}" class="btn btn-primary"><i class="ti ti-file-download"></i> Unduh PDF</a>
   </div>
 </div>
 

@@ -1,0 +1,100 @@
+{% load id_format %}<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rekap Tim - {{ dept_name }}</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #1a1a1f; margin: 0; padding: 20px; }
+  h1 { font-size: 18px; margin: 0 0 4px 0; }
+  .eyebrow { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #6b6978; margin-bottom: 4px; }
+  .header { margin-bottom: 16px; border-bottom: 2px solid #1a1a1f; padding-bottom: 10px; }
+  .kpi-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .kpi-table td { border: 1px solid #e8e6f0; padding: 8px 10px; width: 25%; }
+  .kpi-table .k { font-size: 9px; color: #6b6978; margin-bottom: 2px; }
+  .kpi-table .v { font-size: 16px; font-weight: bold; }
+  .kpi-table .present .v { color: #2f6f4f; border-left: 3px solid #2f6f4f; padding-left: 6px; }
+  .kpi-table .info .v { color: #2c4d7d; border-left: 3px solid #2c4d7d; padding-left: 6px; }
+  .kpi-table .late .v { color: #b8651b; border-left: 3px solid #b8651b; padding-left: 6px; }
+  table.detail { width: 100%; border-collapse: collapse; }
+  table.detail th { background: #1a1a1f; color: #fff; padding: 5px 6px; text-align: left; font-size: 9px; text-transform: uppercase; }
+  table.detail td { padding: 5px 6px; border-bottom: 1px solid #e8e6f0; font-size: 10px; }
+  table.detail tr:nth-child(even) td { background: #f7f6fb; }
+  table.detail td.num { font-family: monospace; text-align: right; }
+  table.detail td.rate-good { color: #2f6f4f; font-weight: bold; }
+  table.detail td.rate-warn { color: #b8651b; font-weight: bold; }
+  table.detail td.rate-bad { color: #c82333; font-weight: bold; }
+  .section-title { font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #6b6978; margin: 14px 0 6px; }
+  .footer { margin-top: 20px; border-top: 1px solid #e8e6f0; padding-top: 8px; font-size: 9px; color: #9e9ca3; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">HRIS · Sistem Absensi</div>
+  <h1>Rekap Kehadiran Tim</h1>
+  <p style="color:#6b6978;margin:0;">Departemen {{ dept_name }} · {{ bulan }} {{ year }}</p>
+</div>
+
+<table class="kpi-table">
+  <tr>
+    <td class="present">
+      <div class="k">Rata-rata kehadiran tim</div>
+      <div class="v">{{ avg_kehadiran }}%</div>
+    </td>
+    <td class="info">
+      <div class="k">Total hari hadir</div>
+      <div class="v">{{ total_hadir }}</div>
+      <div style="font-size:9px;color:#6b6978;">dari {{ total_records }} hari kerja</div>
+    </td>
+    <td class="late">
+      <div class="k">Total keterlambatan</div>
+      <div class="v">{{ total_telat }} kali</div>
+    </td>
+    <td>
+      <div class="k">Cuti dipakai tim</div>
+      <div class="v">{{ total_cuti|add:total_izin|add:total_sakit }} hari</div>
+      <div style="font-size:9px;color:#6b6978;">{{ total_izin }} izin · {{ total_sakit }} sakit · {{ total_cuti }} cuti</div>
+    </td>
+  </tr>
+</table>
+
+<div class="section-title">Rekap per anggota tim · {{ bulan }} {{ year }}</div>
+<table class="detail">
+  <thead>
+    <tr>
+      <th>Nama</th>
+      <th>NIK</th>
+      <th style="text-align:right;">Hadir</th>
+      <th style="text-align:right;">Telat</th>
+      <th style="text-align:right;">Cuti</th>
+      <th style="text-align:right;">Izin</th>
+      <th style="text-align:right;">Sakit</th>
+      <th style="text-align:right;">Alpha</th>
+      <th style="text-align:right;">Tingkat</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in member_data %}
+    <tr>
+      <td>{{ m.employee.nama_lengkap }}</td>
+      <td class="num">{{ m.employee.nik }}</td>
+      <td class="num">{{ m.hadir }}</td>
+      <td class="num">{{ m.telat }}</td>
+      <td class="num">{{ m.cuti }}</td>
+      <td class="num">{{ m.izin }}</td>
+      <td class="num">{{ m.sakit }}</td>
+      <td class="num">{{ m.alpha }}</td>
+      <td class="num {% if m.kehadiran_pct >= 90 %}rate-good{% elif m.kehadiran_pct >= 75 %}rate-warn{% else %}rate-bad{% endif %}">{{ m.kehadiran_pct }}%</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9" style="text-align:center;color:#9e9ca3;padding:16px;">Tidak ada data.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="footer">
+  HRIS · Sistem Absensi &nbsp;·&nbsp; Rekap Tim {{ dept_name }} &nbsp;·&nbsp; {{ bulan }} {{ year }}
+</div>
+
+</body>
+</html>

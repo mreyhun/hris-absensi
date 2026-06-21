@@ -7,6 +7,10 @@ from django.utils import timezone
 
 from accounts.decorators import hr_required, karyawan_required, manager_required
 from attendance.models import Attendance
+from core.exports import (
+    STATUS_LABELS, bulan_id, excel_response, pdf_response,
+    render_pdf, set_col_widths, style_header_row,
+)
 from core.models import Announcement, Department
 from core.utils import get_greeting
 from leaves.models import LeaveRequest
@@ -416,3 +420,200 @@ def hr_laporan(request):
         "paginator": paginator,
     }
     return render(request, "employees/hr_laporan.html", context)
+
+
+def _build_team_data_for_export(manager_employee, year, month):
+    """Return (team_qs, member_rows, aggregates) for export views."""
+    team_qs = Employee.objects.filter(manager=manager_employee, is_active=True).select_related("departemen")
+    rows = []
+    total_hadir = total_telat = total_cuti = total_izin = total_sakit = total_alpha = total_records = 0
+    for emp in team_qs:
+        counts, total, hadir_count, rate = _attendance_counts(emp, year, month)
+        total_hadir += hadir_count
+        total_telat += counts.get("telat", 0)
+        total_cuti += counts.get("cuti", 0)
+        total_izin += counts.get("izin", 0)
+        total_sakit += counts.get("sakit", 0)
+        total_alpha += counts.get("alpha", 0)
+        total_records += total
+        rows.append({
+            "employee": emp,
+            "hadir": counts.get("hadir", 0),
+            "telat": counts.get("telat", 0),
+            "cuti": counts.get("cuti", 0),
+            "izin": counts.get("izin", 0),
+            "sakit": counts.get("sakit", 0),
+            "alpha": counts.get("alpha", 0),
+            "kehadiran_pct": rate,
+        })
+    avg = round((total_hadir / total_records) * 100) if total_records else 0
+    return rows, {
+        "avg_kehadiran": avg,
+        "total_hadir": total_hadir,
+        "total_telat": total_telat,
+        "total_cuti": total_cuti,
+        "total_izin": total_izin,
+        "total_sakit": total_sakit,
+        "total_alpha": total_alpha,
+        "total_records": total_records,
+    }
+
+
+@manager_required
+def manager_rekap_tim_export(request):
+    manager_employee = request.user.employee
+    today = timezone.localdate()
+    year, month = _parse_month(request.GET.get("month"), today)
+    fmt = request.GET.get("format", "excel")
+
+    rows, agg = _build_team_data_for_export(manager_employee, year, month)
+    dept_name = manager_employee.departemen.name if manager_employee.departemen else "Tim"
+    periode = f"{year}-{month:02d}"
+
+    if fmt == "excel":
+        import openpyxl
+        from openpyxl.styles import Alignment, Font
+
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Rekap Tim"
+
+        ws.append([f"REKAP KEHADIRAN TIM - {dept_name.upper()}"])
+        ws.append(["Periode", f"{bulan_id(month)} {year}"])
+        ws.append(["Rata-rata kehadiran", f"{agg['avg_kehadiran']}%"])
+        ws.append(["Total hari hadir", agg["total_hadir"]])
+        ws.append(["Total keterlambatan", agg["total_telat"]])
+        ws.append(["Total cuti/izin/sakit", agg["total_cuti"] + agg["total_izin"] + agg["total_sakit"]])
+        ws.append([])
+
+        ws.append(["Nama", "NIK", "Hadir", "Telat", "Cuti", "Izin", "Sakit", "Alpha", "Tingkat"])
+        style_header_row(ws, 8)
+
+        for m in rows:
+            ws.append([
+                m["employee"].nama_lengkap,
+                m["employee"].nik,
+                m["hadir"], m["telat"], m["cuti"],
+                m["izin"], m["sakit"], m["alpha"],
+                f"{m['kehadiran_pct']}%",
+            ])
+
+        set_col_widths(ws, [("A", 24), ("B", 10), ("C", 8), ("D", 8),
+                             ("E", 8), ("F", 8), ("G", 8), ("H", 8), ("I", 10)])
+        ws["A1"].font = Font(bold=True, size=13)
+
+        resp = excel_response(f"rekap-tim-{dept_name.lower().replace(' ', '-')}-{periode}.xlsx")
+        wb.save(resp)
+        return resp
+
+    # PDF
+    context = {
+        "dept_name": dept_name,
+        "year": year,
+        "month": month,
+        "bulan": bulan_id(month),
+        "member_data": rows,
+        **agg,
+    }
+    resp = pdf_response(f"rekap-tim-{dept_name.lower().replace(' ', '-')}-{periode}.pdf")
+    return render_pdf("exports/rekap_tim_pdf.html", context, resp)
+
+
+def _build_company_data_for_export(year, month):
+    """Return (employee_rows, aggregates) for HR export."""
+    employees_qs = Employee.objects.filter(is_active=True).select_related("departemen").order_by("nama_lengkap")
+    rows = []
+    total_hadir = total_telat = total_cuti = total_izin = total_sakit = total_alpha = total_records = 0
+    for emp in employees_qs:
+        counts, total, hadir_count, rate = _attendance_counts(emp, year, month)
+        total_hadir += hadir_count
+        total_telat += counts.get("telat", 0)
+        total_cuti += counts.get("cuti", 0)
+        total_izin += counts.get("izin", 0)
+        total_sakit += counts.get("sakit", 0)
+        total_alpha += counts.get("alpha", 0)
+        total_records += total
+        rows.append({
+            "employee": emp,
+            "hadir": counts.get("hadir", 0),
+            "telat": counts.get("telat", 0),
+            "cuti": counts.get("cuti", 0),
+            "izin": counts.get("izin", 0),
+            "sakit": counts.get("sakit", 0),
+            "alpha": counts.get("alpha", 0),
+            "kehadiran_pct": rate,
+        })
+    avg = round((total_hadir / total_records) * 100) if total_records else 0
+    return rows, {
+        "avg_kehadiran": avg,
+        "total_hadir": total_hadir,
+        "total_telat": total_telat,
+        "total_cuti": total_cuti,
+        "total_izin": total_izin,
+        "total_sakit": total_sakit,
+        "total_alpha": total_alpha,
+        "total_records": total_records,
+    }
+
+
+@hr_required
+def hr_laporan_export(request):
+    today = timezone.localdate()
+    year, month = _parse_month(request.GET.get("month"), today)
+    fmt = request.GET.get("format", "excel")
+    periode = f"{year}-{month:02d}"
+
+    rows, agg = _build_company_data_for_export(year, month)
+    total_karyawan = Employee.objects.filter(is_active=True).count()
+    dept_count = Department.objects.count()
+
+    if fmt == "excel":
+        import openpyxl
+        from openpyxl.styles import Font
+
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Laporan Perusahaan"
+
+        ws.append(["LAPORAN REKAP KEHADIRAN PERUSAHAAN"])
+        ws.append(["Periode", f"{bulan_id(month)} {year}"])
+        ws.append(["Total karyawan", total_karyawan])
+        ws.append(["Rata-rata kehadiran", f"{agg['avg_kehadiran']}%"])
+        ws.append(["Total hari hadir", agg["total_hadir"]])
+        ws.append(["Total keterlambatan", agg["total_telat"]])
+        ws.append(["Total cuti/izin/sakit", agg["total_cuti"] + agg["total_izin"] + agg["total_sakit"]])
+        ws.append([])
+
+        ws.append(["NIK", "Nama", "Divisi", "Hadir", "Telat", "Cuti", "Izin", "Sakit", "Alpha", "Tingkat"])
+        style_header_row(ws, 9)
+
+        for m in rows:
+            ws.append([
+                m["employee"].nik,
+                m["employee"].nama_lengkap,
+                m["employee"].departemen.name,
+                m["hadir"], m["telat"], m["cuti"],
+                m["izin"], m["sakit"], m["alpha"],
+                f"{m['kehadiran_pct']}%",
+            ])
+
+        set_col_widths(ws, [("A", 10), ("B", 24), ("C", 18), ("D", 8), ("E", 8),
+                             ("F", 8), ("G", 8), ("H", 8), ("I", 8), ("J", 10)])
+        ws["A1"].font = Font(bold=True, size=13)
+
+        resp = excel_response(f"laporan-perusahaan-{periode}.xlsx")
+        wb.save(resp)
+        return resp
+
+    # PDF
+    context = {
+        "year": year,
+        "month": month,
+        "bulan": bulan_id(month),
+        "total_karyawan": total_karyawan,
+        "dept_count": dept_count,
+        "employee_data": rows,
+        **agg,
+    }
+    resp = pdf_response(f"laporan-perusahaan-{periode}.pdf")
+    return render_pdf("exports/laporan_hr_pdf.html", context, resp)
